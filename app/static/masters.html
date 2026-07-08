@@ -28,33 +28,59 @@
         <label>Session</label>
         <div id="authBadge" class="auth-badge">Not authenticated</div>
       </div>
+      <div class="field-group density-wrap">
+        <label for="densitySelect">Density</label>
+        <select id="densitySelect">
+          <option value="comfortable">Comfortable</option>
+          <option value="compact">Compact</option>
+        </select>
+      </div>
     </section>
 
-    <section class="panel">
+    <section class="panel workspace-nav-panel">
       <div class="panel-head split">
-        <h2>Workspace Selector</h2>
-      </div>
-      <div class="form-grid">
-        <div class="field-group">
-          <label for="moduleSelect">Module</label>
-          <select id="moduleSelect">
-            <option value="party">Party</option>
-            <option value="item">Item</option>
-            <option value="invoice">Invoice</option>
-            <option value="order">Sales Order</option>
-            <option value="delivery">Delivery</option>
-            <option value="payment">Payment</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label for="actionSelect">Action</label>
-          <select id="actionSelect"></select>
-        </div>
-        <div class="field-group">
-          <label>&nbsp;</label>
-          <button class="btn" id="openActionBtn">Open View</button>
+        <h2>Workspace Navigation</h2>
+        <div class="workspace-status-row">
+          <div id="currentViewBadge" class="auth-badge">Current View: Party / Add</div>
+          <div id="draftStateBadge" class="auth-badge">Draft: Clean</div>
         </div>
       </div>
+      <p class="section-note">Choose a module and action. Use Alt+1..6 to switch modules and Alt+Left/Right for actions.</p>
+
+      <div class="workspace-nav-row">
+        <label>Modules</label>
+        <div id="moduleBar" class="workspace-chip-row"></div>
+      </div>
+
+      <div class="workspace-nav-row">
+        <label>Actions</label>
+        <div id="actionBar" class="workspace-chip-row"></div>
+      </div>
+
+      <details class="advanced-selector">
+        <summary>Advanced Selector</summary>
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="moduleSelect">Module</label>
+            <select id="moduleSelect">
+              <option value="party">Party</option>
+              <option value="item">Item</option>
+              <option value="invoice">Invoice</option>
+              <option value="order">Sales Order</option>
+              <option value="delivery">Delivery</option>
+              <option value="payment">Payment</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="actionSelect">Action</label>
+            <select id="actionSelect"></select>
+          </div>
+          <div class="field-group">
+            <label>&nbsp;</label>
+            <button class="btn" id="openActionBtn">Open View</button>
+          </div>
+        </div>
+      </details>
     </section>
 
     <section class="panel action-view is-active" id="view-party-add">
@@ -62,13 +88,18 @@
         <h2>Party: Add</h2>
         <button class="btn" id="refreshPartiesAdd">Refresh List</button>
       </div>
+      <div class="view-meta" data-view-meta="view-party-add"></div>
       <div class="form-grid">
-        <div class="field-group"><label for="partyName">Name</label><input id="partyName" type="text" placeholder="Party name" /></div>
+        <div class="field-group"><label for="partyName">Name *</label><input id="partyName" type="text" placeholder="Party name" required /></div>
         <div class="field-group"><label for="partyType">Type</label><select id="partyType"><option value="customer">Customer</option><option value="supplier">Supplier</option><option value="both">Both</option></select></div>
         <div class="field-group"><label for="partyTaxId">Tax ID</label><input id="partyTaxId" type="text" placeholder="Optional" /></div>
         <div class="field-group"><label for="partyTerms">Payment Terms (days)</label><input id="partyTerms" type="number" value="0" min="0" /></div>
       </div>
+      <p class="section-note">Fields marked with * are required.</p>
       <button class="btn" id="createPartyBtn">Add Party</button>
+      <div class="inline-controls">
+        <input id="partySearchInput" type="search" placeholder="Search parties by name/type/tax" />
+      </div>
       <div class="table-wrap"><table id="partiesTable"></table></div>
     </section>
 
@@ -77,6 +108,7 @@
         <h2>Party: Edit</h2>
         <button class="btn" id="refreshPartyEditList">Refresh List</button>
       </div>
+      <div class="view-meta" data-view-meta="view-party-edit"></div>
       <div class="form-grid">
         <div class="field-group"><label for="editPartyId">Party</label><select id="editPartyId"></select></div>
         <div class="field-group"><label for="editPartyName">Name</label><input id="editPartyName" type="text" /></div>
@@ -89,25 +121,35 @@
 
     <section class="panel action-view" id="view-party-delete">
       <div class="panel-head split"><h2>Party: Delete</h2><button class="btn" id="refreshPartyDeleteList">Refresh List</button></div>
+      <div class="view-meta" data-view-meta="view-party-delete"></div>
+      <div class="inline-controls">
+        <input id="partyDeleteSearchInput" type="search" placeholder="Search parties by name/type/tax" />
+      </div>
       <div class="table-wrap"><table id="partiesDeleteTable"></table></div>
     </section>
 
     <section class="panel action-view" id="view-item-add">
       <div class="panel-head split"><h2>Item: Add</h2><button class="btn" id="refreshItemsAdd">Refresh List</button></div>
+      <div class="view-meta" data-view-meta="view-item-add"></div>
       <div class="form-grid">
-        <div class="field-group"><label for="itemSku">SKU</label><input id="itemSku" type="text" placeholder="Unique SKU" /></div>
-        <div class="field-group"><label for="itemName">Name</label><input id="itemName" type="text" placeholder="Item name" /></div>
+        <div class="field-group"><label for="itemSku">SKU *</label><input id="itemSku" type="text" placeholder="Unique SKU" required /></div>
+        <div class="field-group"><label for="itemName">Name *</label><input id="itemName" type="text" placeholder="Item name" required /></div>
         <div class="field-group"><label for="itemSales">Sales Price</label><input id="itemSales" type="number" value="0" min="0" step="0.01" /></div>
         <div class="field-group"><label for="itemPurchase">Purchase Price</label><input id="itemPurchase" type="number" value="0" min="0" step="0.01" /></div>
         <div class="field-group"><label for="itemTax">Tax %</label><input id="itemTax" type="number" value="0" min="0" step="0.01" /></div>
         <div class="field-group"><label for="itemOpening">Opening Stock</label><input id="itemOpening" type="number" value="0" min="0" step="0.01" /></div>
       </div>
+      <p class="section-note">Define SKU and item name first, then pricing and stock defaults.</p>
       <button class="btn" id="createItemBtn">Add Item</button>
+      <div class="inline-controls">
+        <input id="itemSearchInput" type="search" placeholder="Search items by SKU/name" />
+      </div>
       <div class="table-wrap"><table id="itemsTable"></table></div>
     </section>
 
     <section class="panel action-view" id="view-item-edit">
       <div class="panel-head split"><h2>Item: Edit</h2><button class="btn" id="refreshItemEditList">Refresh List</button></div>
+      <div class="view-meta" data-view-meta="view-item-edit"></div>
       <div class="form-grid">
         <div class="field-group"><label for="editItemId">Item</label><select id="editItemId"></select></div>
         <div class="field-group"><label for="editItemSku">SKU</label><input id="editItemSku" type="text" /></div>
@@ -121,33 +163,73 @@
 
     <section class="panel action-view" id="view-item-delete">
       <div class="panel-head split"><h2>Item: Delete</h2><button class="btn" id="refreshItemDeleteList">Refresh List</button></div>
+      <div class="view-meta" data-view-meta="view-item-delete"></div>
+      <div class="inline-controls">
+        <input id="itemDeleteSearchInput" type="search" placeholder="Search items by SKU/name" />
+      </div>
       <div class="table-wrap"><table id="itemsDeleteTable"></table></div>
     </section>
 
     <section class="panel action-view" id="view-invoice-create">
       <div class="panel-head split"><h2>Invoice: Create</h2></div>
-      <div class="form-grid">
-        <div class="field-group"><label for="invoicePartyId">Party</label><select id="invoicePartyId"></select></div>
-        <div class="field-group"><label for="invoiceDate">Invoice Date</label><input id="invoiceDate" type="date" /></div>
-        <div class="field-group"><label for="invoiceItemId">Item</label><select id="invoiceItemId"></select></div>
-        <div class="field-group"><label for="invoiceQty">Qty</label><input id="invoiceQty" type="number" min="0.01" step="0.01" value="1" /></div>
-        <div class="field-group"><label for="invoiceUnitPrice">Unit Price</label><input id="invoiceUnitPrice" type="number" min="0" step="0.01" value="0" /></div>
+      <div class="view-meta" data-view-meta="view-invoice-create"></div>
+      <div class="wizard-nav" id="invoiceCreateWizardNav">
+        <button class="tab wizard-tab is-active" data-target="invoiceCreateStep1">1. Header</button>
+        <button class="tab wizard-tab" data-target="invoiceCreateStep2">2. Lines</button>
+        <button class="tab wizard-tab" data-target="invoiceCreateStep3">3. Review</button>
       </div>
-      <div class="inline-controls">
-        <button class="btn" id="addInvoiceLineBtn">Add Line</button>
-        <button class="btn alt" id="clearInvoiceLinesBtn">Clear Lines</button>
+
+      <div id="invoiceCreateStep1" class="wizard-step is-active">
+        <div class="form-grid">
+          <div class="field-group"><label for="invoicePartySearch">Find Party</label><input id="invoicePartySearch" type="search" placeholder="Search party" /></div>
+          <div class="field-group"><label for="invoicePartyId">Party *</label><select id="invoicePartyId"></select></div>
+          <div class="field-group"><label for="invoiceDate">Invoice Date *</label><input id="invoiceDate" type="date" required /></div>
+        </div>
+        <div class="inline-controls">
+          <button class="btn" id="invoiceToStep2Btn">Next: Add Lines</button>
+        </div>
       </div>
-      <div id="invoiceDraftSummary" class="summary-grid"></div>
-      <div class="table-wrap"><table id="invoiceLinesTable"></table></div>
-      <button class="btn" id="createInvoiceBtn">Create Invoice</button>
+
+      <div id="invoiceCreateStep2" class="wizard-step">
+        <div class="form-grid">
+          <div class="field-group"><label for="invoiceItemSearch">Find Item</label><input id="invoiceItemSearch" type="search" placeholder="Search SKU or name" /></div>
+          <div class="field-group"><label for="invoiceItemId">Item</label><select id="invoiceItemId"></select></div>
+          <div class="field-group"><label for="invoiceQty">Qty</label><input id="invoiceQty" type="number" min="0.01" step="0.01" value="1" /></div>
+          <div class="field-group"><label for="invoiceUnitPrice">Unit Price</label><input id="invoiceUnitPrice" type="number" min="0" step="0.01" value="0" /></div>
+        </div>
+        <div class="inline-controls">
+          <button class="btn" id="addInvoiceLineBtn">Add Line</button>
+          <button class="btn alt" id="clearInvoiceLinesBtn">Clear Lines</button>
+        </div>
+        <div id="invoiceDraftSummary" class="summary-grid"></div>
+        <div class="table-wrap"><table id="invoiceLinesTable"></table></div>
+        <div class="inline-controls">
+          <button class="btn alt" id="invoiceBackToStep1Btn">Back</button>
+          <button class="btn" id="invoiceToStep3Btn">Next: Review</button>
+        </div>
+      </div>
+
+      <div id="invoiceCreateStep3" class="wizard-step">
+        <p class="section-note">Review details before posting the invoice.</p>
+        <div id="invoiceReviewSummary" class="summary-grid"></div>
+        <div class="panel detail-panel"><pre id="invoiceReviewMeta"></pre></div>
+        <div class="table-wrap"><table id="invoiceReviewLinesTable"></table></div>
+        <div class="inline-controls">
+          <button class="btn alt" id="invoiceBackToStep2Btn">Back</button>
+          <button class="btn" id="createInvoiceBtn">Create Invoice</button>
+        </div>
+      </div>
     </section>
 
     <section class="panel action-view" id="view-invoice-edit">
       <div class="panel-head split"><h2>Invoice: Edit</h2><button class="btn" id="refreshInvoicesEdit">Refresh</button></div>
+      <div class="view-meta" data-view-meta="view-invoice-edit"></div>
       <div class="form-grid">
         <div class="field-group"><label for="editInvoiceId">Invoice</label><select id="editInvoiceId"></select></div>
+        <div class="field-group"><label for="editInvoicePartySearch">Find Party</label><input id="editInvoicePartySearch" type="search" placeholder="Search party" /></div>
         <div class="field-group"><label for="editInvoicePartyId">Party</label><select id="editInvoicePartyId"></select></div>
         <div class="field-group"><label for="editInvoiceDate">Invoice Date</label><input id="editInvoiceDate" type="date" /></div>
+        <div class="field-group"><label for="editInvoiceItemSearch">Find Item</label><input id="editInvoiceItemSearch" type="search" placeholder="Search SKU or name" /></div>
         <div class="field-group"><label for="editInvoiceItemId">Item</label><select id="editInvoiceItemId"></select></div>
         <div class="field-group"><label for="editInvoiceQty">Qty</label><input id="editInvoiceQty" type="number" min="0.01" step="0.01" value="1" /></div>
         <div class="field-group"><label for="editInvoiceUnitPrice">Unit Price</label><input id="editInvoiceUnitPrice" type="number" min="0" step="0.01" value="0" /></div>
@@ -163,6 +245,7 @@
 
     <section class="panel action-view" id="view-invoice-delete">
       <div class="panel-head split"><h2>Invoice: Delete (Cancel)</h2><button class="btn" id="refreshInvoicesDelete">Refresh</button></div>
+      <div class="view-meta" data-view-meta="view-invoice-delete"></div>
       <div class="table-wrap"><table id="invoicesDeleteTable"></table></div>
     </section>
 
@@ -174,6 +257,7 @@
           <button class="btn" id="refreshInvoicesList">Refresh List</button>
         </div>
       </div>
+      <div class="view-meta" data-view-meta="view-invoice-list"></div>
       <div class="table-wrap"><table id="invoicesTable"></table></div>
       <div class="inline-controls pager-row">
         <button class="btn alt" id="invoicePrevPage">Prev</button>
@@ -191,26 +275,62 @@
 
     <section class="panel action-view" id="view-order-create">
       <div class="panel-head split"><h2>Sales Order: Create</h2></div>
-      <div class="form-grid">
-        <div class="field-group"><label for="orderPartyId">Party</label><select id="orderPartyId"></select></div>
-        <div class="field-group"><label for="orderItemId">Item</label><select id="orderItemId"></select></div>
-        <div class="field-group"><label for="orderQty">Qty</label><input id="orderQty" type="number" min="0.01" step="0.01" value="1" /></div>
-        <div class="field-group"><label for="orderUnitPrice">Unit Price</label><input id="orderUnitPrice" type="number" min="0" step="0.01" value="0" /></div>
+      <div class="view-meta" data-view-meta="view-order-create"></div>
+      <div class="wizard-nav" id="orderCreateWizardNav">
+        <button class="tab wizard-tab is-active" data-target="orderCreateStep1">1. Header</button>
+        <button class="tab wizard-tab" data-target="orderCreateStep2">2. Lines</button>
+        <button class="tab wizard-tab" data-target="orderCreateStep3">3. Review</button>
       </div>
-      <div class="inline-controls">
-        <button class="btn" id="addOrderLineBtn">Add Line</button>
-        <button class="btn alt" id="clearOrderLinesBtn">Clear Lines</button>
+
+      <div id="orderCreateStep1" class="wizard-step is-active">
+        <div class="form-grid">
+          <div class="field-group"><label for="orderPartySearch">Find Party</label><input id="orderPartySearch" type="search" placeholder="Search party" /></div>
+          <div class="field-group"><label for="orderPartyId">Party *</label><select id="orderPartyId"></select></div>
+        </div>
+        <div class="inline-controls">
+          <button class="btn" id="orderToStep2Btn">Next: Add Lines</button>
+        </div>
       </div>
-      <div id="orderDraftSummary" class="summary-grid"></div>
-      <div class="table-wrap"><table id="orderLinesTable"></table></div>
-      <button class="btn" id="createOrderBtn">Create Sales Order</button>
+
+      <div id="orderCreateStep2" class="wizard-step">
+        <div class="form-grid">
+          <div class="field-group"><label for="orderItemSearch">Find Item</label><input id="orderItemSearch" type="search" placeholder="Search SKU or name" /></div>
+          <div class="field-group"><label for="orderItemId">Item</label><select id="orderItemId"></select></div>
+          <div class="field-group"><label for="orderQty">Qty</label><input id="orderQty" type="number" min="0.01" step="0.01" value="1" /></div>
+          <div class="field-group"><label for="orderUnitPrice">Unit Price</label><input id="orderUnitPrice" type="number" min="0" step="0.01" value="0" /></div>
+        </div>
+        <div class="inline-controls">
+          <button class="btn" id="addOrderLineBtn">Add Line</button>
+          <button class="btn alt" id="clearOrderLinesBtn">Clear Lines</button>
+        </div>
+        <div id="orderDraftSummary" class="summary-grid"></div>
+        <div class="table-wrap"><table id="orderLinesTable"></table></div>
+        <div class="inline-controls">
+          <button class="btn alt" id="orderBackToStep1Btn">Back</button>
+          <button class="btn" id="orderToStep3Btn">Next: Review</button>
+        </div>
+      </div>
+
+      <div id="orderCreateStep3" class="wizard-step">
+        <p class="section-note">Review details before creating the sales order.</p>
+        <div id="orderReviewSummary" class="summary-grid"></div>
+        <div class="panel detail-panel"><pre id="orderReviewMeta"></pre></div>
+        <div class="table-wrap"><table id="orderReviewLinesTable"></table></div>
+        <div class="inline-controls">
+          <button class="btn alt" id="orderBackToStep2Btn">Back</button>
+          <button class="btn" id="createOrderBtn">Create Sales Order</button>
+        </div>
+      </div>
     </section>
 
     <section class="panel action-view" id="view-order-edit">
       <div class="panel-head split"><h2>Sales Order: Edit</h2><button class="btn" id="refreshOrdersEdit">Refresh</button></div>
+      <div class="view-meta" data-view-meta="view-order-edit"></div>
       <div class="form-grid">
         <div class="field-group"><label for="editOrderId">Order</label><select id="editOrderId"></select></div>
+        <div class="field-group"><label for="editOrderPartySearch">Find Party</label><input id="editOrderPartySearch" type="search" placeholder="Search party" /></div>
         <div class="field-group"><label for="editOrderPartyId">Party</label><select id="editOrderPartyId"></select></div>
+        <div class="field-group"><label for="editOrderItemSearch">Find Item</label><input id="editOrderItemSearch" type="search" placeholder="Search SKU or name" /></div>
         <div class="field-group"><label for="editOrderItemId">Item</label><select id="editOrderItemId"></select></div>
         <div class="field-group"><label for="editOrderQty">Qty</label><input id="editOrderQty" type="number" min="0.01" step="0.01" value="1" /></div>
         <div class="field-group"><label for="editOrderUnitPrice">Unit Price</label><input id="editOrderUnitPrice" type="number" min="0" step="0.01" value="0" /></div>
@@ -226,6 +346,7 @@
 
     <section class="panel action-view" id="view-order-delete">
       <div class="panel-head split"><h2>Sales Order: Delete (Cancel)</h2><button class="btn" id="refreshOrdersDelete">Refresh</button></div>
+      <div class="view-meta" data-view-meta="view-order-delete"></div>
       <div class="table-wrap"><table id="ordersDeleteTable"></table></div>
     </section>
 
@@ -237,6 +358,7 @@
           <button class="btn" id="refreshOrdersList">Refresh List</button>
         </div>
       </div>
+      <div class="view-meta" data-view-meta="view-order-list"></div>
       <div class="table-wrap"><table id="ordersTable"></table></div>
       <div class="inline-controls pager-row">
         <button class="btn alt" id="orderPrevPage">Prev</button>
@@ -254,74 +376,112 @@
 
     <section class="panel action-view" id="view-delivery-create">
       <div class="panel-head split"><h2>Delivery: Create from Sales Order</h2><button class="btn" id="refreshDeliveryCreate">Refresh</button></div>
-      <div class="form-grid">
-        <div class="field-group"><label for="deliveryOrderId">Sales Order</label><select id="deliveryOrderId"></select></div>
-        <div class="field-group"><label for="deliveryDate">Delivery Date</label><input id="deliveryDate" type="date" /></div>
+      <div class="view-meta" data-view-meta="view-delivery-create"></div>
+      <div class="flow-section">
+        <h3 class="subhead">Delivery Header</h3>
+        <div class="form-grid">
+          <div class="field-group"><label for="deliveryOrderSearch">Find Sales Order</label><input id="deliveryOrderSearch" type="search" placeholder="Search order id or party" /></div>
+          <div class="field-group"><label for="deliveryOrderId">Sales Order *</label><select id="deliveryOrderId"></select></div>
+          <div class="field-group"><label for="deliveryDate">Delivery Date *</label><input id="deliveryDate" type="date" required /></div>
+        </div>
       </div>
-      <div class="table-wrap"><table id="deliveryLinesTable"></table></div>
-      <button class="btn" id="createDeliveryBtn">Create Delivery</button>
+      <div class="flow-section">
+        <h3 class="subhead">Line Delivery</h3>
+        <p class="section-note">Enter quantity per order line. Only remaining quantity can be delivered.</p>
+        <div class="table-wrap"><table id="deliveryLinesTable"></table></div>
+      </div>
+      <div class="cta-row">
+        <button class="btn" id="createDeliveryBtn">Create Delivery</button>
+      </div>
     </section>
 
     <section class="panel action-view" id="view-delivery-list">
       <div class="panel-head split"><h2>Delivery: List</h2><button class="btn" id="refreshDeliveriesList">Refresh</button></div>
+      <div class="view-meta" data-view-meta="view-delivery-list"></div>
       <div class="table-wrap"><table id="deliveriesTable"></table></div>
     </section>
 
     <section class="panel action-view" id="view-delivery-delete">
       <div class="panel-head split"><h2>Delivery: Cancel</h2><button class="btn" id="refreshDeliveriesDelete">Refresh</button></div>
+      <div class="view-meta" data-view-meta="view-delivery-delete"></div>
       <div class="table-wrap"><table id="deliveriesDeleteTable"></table></div>
     </section>
 
     <section class="panel action-view" id="view-payment-receipt">
       <div class="panel-head split"><h2>Payment: Customer Receipt</h2><button class="btn" id="refreshReceiptData">Refresh</button></div>
-      <div class="form-grid">
-        <div class="field-group"><label for="receiptPartyId">Customer</label><select id="receiptPartyId"></select></div>
-        <div class="field-group"><label for="receiptDate">Payment Date</label><input id="receiptDate" type="date" /></div>
-        <div class="field-group"><label for="receiptAmount">Amount</label><input id="receiptAmount" type="number" min="0.01" step="0.01" value="0" /></div>
-        <div class="field-group"><label for="receiptMode">Mode</label><input id="receiptMode" type="text" value="cash" /></div>
-        <div class="field-group"><label for="receiptReference">Reference</label><input id="receiptReference" type="text" placeholder="Optional" /></div>
+      <div class="view-meta" data-view-meta="view-payment-receipt"></div>
+      <div class="flow-section">
+        <h3 class="subhead">Receipt Header</h3>
+        <div class="form-grid">
+          <div class="field-group"><label for="receiptPartySearch">Find Customer</label><input id="receiptPartySearch" type="search" placeholder="Search customer" /></div>
+          <div class="field-group"><label for="receiptPartyId">Customer *</label><select id="receiptPartyId"></select></div>
+          <div class="field-group"><label for="receiptDate">Payment Date *</label><input id="receiptDate" type="date" required /></div>
+          <div class="field-group"><label for="receiptAmount">Amount *</label><input id="receiptAmount" type="number" min="0.01" step="0.01" value="0" required /></div>
+          <div class="field-group"><label for="receiptMode">Mode</label><input id="receiptMode" type="text" value="cash" /></div>
+          <div class="field-group"><label for="receiptReference">Reference</label><input id="receiptReference" type="text" placeholder="Optional" /></div>
+        </div>
       </div>
-      <div class="form-grid">
-        <div class="field-group"><label for="receiptInvoiceId">Invoice</label><select id="receiptInvoiceId"></select></div>
-        <div class="field-group"><label for="receiptAllocAmount">Allocate Amount</label><input id="receiptAllocAmount" type="number" min="0.01" step="0.01" value="0" /></div>
+      <div class="flow-section">
+        <h3 class="subhead">Invoice Allocation</h3>
+        <div class="form-grid">
+          <div class="field-group"><label for="receiptInvoiceSearch">Find Invoice</label><input id="receiptInvoiceSearch" type="search" placeholder="Search invoice id" /></div>
+          <div class="field-group"><label for="receiptInvoiceId">Invoice</label><select id="receiptInvoiceId"></select></div>
+          <div class="field-group"><label for="receiptAllocAmount">Allocate Amount</label><input id="receiptAllocAmount" type="number" min="0.01" step="0.01" value="0" /></div>
+        </div>
+        <div class="inline-controls">
+          <button class="btn" id="addReceiptAllocBtn">Add Allocation</button>
+          <button class="btn alt" id="clearReceiptAllocBtn">Clear Allocations</button>
+        </div>
+        <p class="section-note">Add allocations if needed; unapplied amount will remain as advance.</p>
+        <div id="receiptSummary" class="summary-grid"></div>
+        <div class="table-wrap"><table id="receiptAllocTable"></table></div>
       </div>
-      <div class="inline-controls">
-        <button class="btn" id="addReceiptAllocBtn">Add Allocation</button>
-        <button class="btn alt" id="clearReceiptAllocBtn">Clear Allocations</button>
+      <div class="cta-row">
+        <button class="btn" id="createReceiptBtn">Create Receipt</button>
       </div>
-      <div id="receiptSummary" class="summary-grid"></div>
-      <div class="table-wrap"><table id="receiptAllocTable"></table></div>
-      <button class="btn" id="createReceiptBtn">Create Receipt</button>
     </section>
 
     <section class="panel action-view" id="view-payment-supplier-payment">
       <div class="panel-head split"><h2>Payment: Supplier Payment</h2><button class="btn" id="refreshSupplierPaymentData">Refresh</button></div>
-      <div class="form-grid">
-        <div class="field-group"><label for="supplierPartyId">Supplier</label><select id="supplierPartyId"></select></div>
-        <div class="field-group"><label for="supplierPaymentDate">Payment Date</label><input id="supplierPaymentDate" type="date" /></div>
-        <div class="field-group"><label for="supplierPaymentAmount">Amount</label><input id="supplierPaymentAmount" type="number" min="0.01" step="0.01" value="0" /></div>
-        <div class="field-group"><label for="supplierPaymentMode">Mode</label><input id="supplierPaymentMode" type="text" value="bank" /></div>
-        <div class="field-group"><label for="supplierPaymentReference">Reference</label><input id="supplierPaymentReference" type="text" placeholder="Optional" /></div>
+      <div class="view-meta" data-view-meta="view-payment-supplier-payment"></div>
+      <div class="flow-section">
+        <h3 class="subhead">Supplier Payment Header</h3>
+        <div class="form-grid">
+          <div class="field-group"><label for="supplierPartySearch">Find Supplier</label><input id="supplierPartySearch" type="search" placeholder="Search supplier" /></div>
+          <div class="field-group"><label for="supplierPartyId">Supplier *</label><select id="supplierPartyId"></select></div>
+          <div class="field-group"><label for="supplierPaymentDate">Payment Date *</label><input id="supplierPaymentDate" type="date" required /></div>
+          <div class="field-group"><label for="supplierPaymentAmount">Amount *</label><input id="supplierPaymentAmount" type="number" min="0.01" step="0.01" value="0" required /></div>
+          <div class="field-group"><label for="supplierPaymentMode">Mode</label><input id="supplierPaymentMode" type="text" value="bank" /></div>
+          <div class="field-group"><label for="supplierPaymentReference">Reference</label><input id="supplierPaymentReference" type="text" placeholder="Optional" /></div>
+        </div>
       </div>
-      <div class="form-grid">
-        <div class="field-group"><label for="supplierBillId">Purchase Bill</label><select id="supplierBillId"></select></div>
-        <div class="field-group"><label for="supplierAllocAmount">Allocate Amount</label><input id="supplierAllocAmount" type="number" min="0.01" step="0.01" value="0" /></div>
+      <div class="flow-section">
+        <h3 class="subhead">Purchase Bill Allocation</h3>
+        <div class="form-grid">
+          <div class="field-group"><label for="supplierBillSearch">Find Purchase Bill</label><input id="supplierBillSearch" type="search" placeholder="Search bill id" /></div>
+          <div class="field-group"><label for="supplierBillId">Purchase Bill</label><select id="supplierBillId"></select></div>
+          <div class="field-group"><label for="supplierAllocAmount">Allocate Amount</label><input id="supplierAllocAmount" type="number" min="0.01" step="0.01" value="0" /></div>
+        </div>
+        <div class="inline-controls">
+          <button class="btn" id="addSupplierAllocBtn">Add Allocation</button>
+          <button class="btn alt" id="clearSupplierAllocBtn">Clear Allocations</button>
+        </div>
+        <p class="section-note">Allocate to posted bills or leave unapplied for future use.</p>
+        <div id="supplierPaymentSummary" class="summary-grid"></div>
+        <div class="table-wrap"><table id="supplierAllocTable"></table></div>
       </div>
-      <div class="inline-controls">
-        <button class="btn" id="addSupplierAllocBtn">Add Allocation</button>
-        <button class="btn alt" id="clearSupplierAllocBtn">Clear Allocations</button>
+      <div class="cta-row">
+        <button class="btn" id="createSupplierPaymentBtn">Create Supplier Payment</button>
       </div>
-      <div id="supplierPaymentSummary" class="summary-grid"></div>
-      <div class="table-wrap"><table id="supplierAllocTable"></table></div>
-      <button class="btn" id="createSupplierPaymentBtn">Create Supplier Payment</button>
     </section>
 
     <section class="panel action-view" id="view-payment-list">
       <div class="panel-head split"><h2>Payment: List</h2><button class="btn" id="refreshPaymentsList">Refresh</button></div>
+      <div class="view-meta" data-view-meta="view-payment-list"></div>
       <div class="table-wrap"><table id="paymentsTable"></table></div>
     </section>
 
-    <section class="panel message" id="statusBox">Ready.</section>
+    <section class="panel message" id="statusBox" aria-live="polite">Ready.</section>
   </main>
 
   <script src="/static/masters.js"></script>
