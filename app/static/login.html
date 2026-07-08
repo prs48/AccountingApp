@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Accounting Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="ambient"></div>
+  <main class="page login-page">
+    <section class="panel login-card">
+      <p class="kicker">Accounting Operations</p>
+      <h1>Sign In</h1>
+      <p class="sub">Use your role-based account to access finance reports.</p>
+
+      <div class="field-group">
+        <label for="username">Username</label>
+        <input id="username" type="text" autocomplete="username" placeholder="Enter username">
+      </div>
+
+      <div class="field-group">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Enter password">
+      </div>
+
+      <button id="loginBtn" class="btn">Login</button>
+      <section class="panel message" id="statusBox">Enter credentials to continue.</section>
+    </section>
+  </main>
+
+  <script src="/static/login.js"></script>
+</body>
+</html>

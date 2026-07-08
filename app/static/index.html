@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accounting Sprint 1 Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="ambient"></div>
+  <main class="page">
+    <header class="hero">
+      <p class="kicker">Accounting Operations</p>
+      <h1>Sprint 1 Finance Reports</h1>
+      <p class="sub">Interactive reporting shell for Trial Balance, P&amp;L, General Ledger, Party Statement, and Unapplied Advances.</p>
+      <div class="top-nav">
+        <a class="btn nav" href="/dashboard">Reports</a>
+        <a class="btn nav alt" href="/masters">Parties &amp; Items</a>
+      </div>
+    </header>
+
+    <section class="panel controls">
+      <div class="field-group auth-badge-wrap">
+        <label>Session</label>
+        <div id="authBadge" class="auth-badge">Not authenticated</div>
+      </div>
+      <button id="logoutBtn" class="btn alt">Logout</button>
+      <div class="field-group">
+        <label for="fromDate">From date</label>
+        <input id="fromDate" type="date">
+      </div>
+      <div class="field-group">
+        <label for="toDate">To date</label>
+        <input id="toDate" type="date">
+      </div>
+      <button id="applyDates" class="btn">Apply Range</button>
+    </section>
+
+    <section class="tabs" id="reportTabs">
+      <button class="tab is-active" data-tab="trialBalance">Trial Balance</button>
+      <button class="tab" data-tab="profitLoss">Profit &amp; Loss</button>
+      <button class="tab" data-tab="generalLedger">General Ledger</button>
+      <button class="tab" data-tab="partyStatement">Party Statement</button>
+      <button class="tab" data-tab="unappliedAdvances">Unapplied Advances</button>
+    </section>
+
+    <section class="panel tab-content is-active" id="trialBalance">
+      <div class="panel-head">
+        <h2>Trial Balance</h2>
+        <div class="inline-controls">
+          <button class="btn" id="runTrialBalance">Run</button>
+          <button class="btn alt" id="exportTrialBalance">Export CSV</button>
+        </div>
+      </div>
+      <div id="trialBalanceSummary" class="summary-grid"></div>
+      <div id="trialBalanceChart" class="bar-chart"></div>
+      <div class="table-wrap"><table id="trialBalanceTable"></table></div>
+    </section>
+
+    <section class="panel tab-content" id="profitLoss">
+      <div class="panel-head">
+        <h2>Profit &amp; Loss</h2>
+        <div class="inline-controls">
+          <button class="btn" id="runProfitLoss">Run</button>
+          <button class="btn alt" id="exportProfitLoss">Export CSV</button>
+        </div>
+      </div>
+      <div id="profitLossSummary" class="summary-grid"></div>
+      <div id="profitLossChart" class="bar-chart"></div>
+      <div class="table-wrap"><table id="profitLossTable"></table></div>
+    </section>
+
+    <section class="panel tab-content" id="generalLedger">
+      <div class="panel-head split">
+        <h2>General Ledger</h2>
+        <div class="inline-controls">
+          <select id="glAccount"></select>
+          <button class="btn" id="runGeneralLedger">Run</button>
+          <button class="btn alt" id="exportGeneralLedger">Export CSV</button>
+        </div>
+      </div>
+      <div id="generalLedgerSummary" class="summary-grid"></div>
+      <div id="generalLedgerChart" class="bar-chart"></div>
+      <div class="table-wrap"><table id="generalLedgerTable"></table></div>
+    </section>
+
+    <section class="panel tab-content" id="partyStatement">
+      <div class="panel-head split">
+        <h2>Party Statement</h2>
+        <div class="inline-controls">
+          <select id="partySelect"></select>
+          <button class="btn" id="runPartyStatement">Run</button>
+          <button class="btn alt" id="exportPartyStatement">Export CSV</button>
+        </div>
+      </div>
+      <div id="partyStatementSummary" class="summary-grid"></div>
+      <div id="partyStatementChart" class="bar-chart"></div>
+      <div class="table-wrap"><table id="partyStatementTable"></table></div>
+    </section>
+
+    <section class="panel tab-content" id="unappliedAdvances">
+      <div class="panel-head split">
+        <h2>Unapplied Advances</h2>
+        <div class="inline-controls">
+          <select id="advancePartyType">
+            <option value="customer">Customer</option>
+            <option value="supplier">Supplier</option>
+          </select>
+          <button class="btn" id="runUnappliedAdvances">Run</button>
+          <button class="btn alt" id="exportUnappliedAdvances">Export CSV</button>
+        </div>
+      </div>
+      <div id="unappliedAdvancesSummary" class="summary-grid"></div>
+      <div id="unappliedAdvancesChart" class="bar-chart"></div>
+      <div class="table-wrap"><table id="unappliedAdvancesTable"></table></div>
+    </section>
+
+    <section class="panel message" id="statusBox">Ready.</section>
+  </main>
+
+  <script src="/static/dashboard.js"></script>
+</body>
+</html>
