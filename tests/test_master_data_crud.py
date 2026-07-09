@@ -1,6 +1,6 @@
-from uuid import uuid4
+﻿from uuid import uuid4
 
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from app.main import app
 
@@ -116,3 +116,4 @@ def test_item_update():
     updated = update_resp.json()
     assert updated["sku"].startswith("UP2-I-")
     assert round(float(updated["sales_price"]), 2) == 22.0
+

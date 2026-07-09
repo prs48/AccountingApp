@@ -440,6 +440,133 @@ body.density-compact .subhead {
   gap: 0.6rem;
   flex-wrap: wrap;
 }
+.check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.invoice-bill-preview {
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 0.9rem;
+}
+
+.invoice-bill-preview.empty {
+  color: #64748b;
+  background: #f8fbff;
+}
+
+.bill-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-bottom: 1px solid #dbeafe;
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.bill-title {
+  margin: 0;
+  font-family: "Syne", sans-serif;
+  font-size: 1.2rem;
+}
+
+.bill-kv {
+  font-size: 0.86rem;
+  color: #334155;
+}
+
+.bill-kv strong {
+  color: #0f172a;
+}
+
+.bill-lines {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.3rem;
+}
+
+.bill-lines th,
+.bill-lines td {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0.45rem 0.4rem;
+  font-size: 0.88rem;
+}
+
+.bill-lines th {
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 0.75rem;
+  color: #475569;
+}
+
+.bill-totals {
+  margin-top: 0.65rem;
+  margin-left: auto;
+  width: min(320px, 100%);
+}
+
+.bill-total-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.3rem 0;
+  border-bottom: 1px dashed #cbd5e1;
+}
+
+.bill-total-row.grand {
+  font-weight: 700;
+  border-bottom: 0;
+  color: #0f172a;
+}
+
+.bill-signature {
+  margin-top: 1.1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.bill-signature-box {
+  width: min(260px, 100%);
+  text-align: center;
+}
+
+.bill-signature-image {
+  max-width: 220px;
+  max-height: 80px;
+  object-fit: contain;
+  display: block;
+  margin: 0 0 0.45rem auto;
+}
+
+.bill-signature-line {
+  border-top: 1px solid #475569;
+  margin-top: 2rem;
+  padding-top: 0.28rem;
+  font-size: 0.83rem;
+  color: #334155;
+}
+
+.raw-detail-block {
+  margin-top: 0.7rem;
+}
+
+.bill-brand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.5rem;
+  margin: 0.55rem 0 0.65rem;
+}
+
+.hint-text {
+  font-size: 0.82rem;
+  color: #64748b;
+  align-self: center;
+}
 
 .summary-grid {
   display: grid;
@@ -477,6 +604,10 @@ body.density-compact .subhead {
   border: 1px solid #dbeafe;
   border-radius: 12px;
   background: #ffffffb5;
+}
+
+body.density-compact .invoice-bill-preview {
+  padding: 0.65rem;
 }
 
 .bar-chart {

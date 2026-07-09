@@ -1,7 +1,7 @@
-from datetime import date, timedelta
+﻿from datetime import date, timedelta
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from app.main import app
 
@@ -174,3 +174,4 @@ def test_sprint1_finance_reports_endpoints():
     assert ua_supplier_resp.status_code == 200
     ua_supplier = ua_supplier_resp.json()
     assert any(r["party_id"] == supplier_id for r in ua_supplier["rows"])
+

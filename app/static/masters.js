@@ -33,7 +33,10 @@ const state = {
   partySearch: "",
   itemSearch: "",
   selectedInvoiceId: null,
+  latestCreatedInvoiceId: null,
   selectedOrderId: null,
+  companyProfile: null,
+  billSignatureImageData: "",
   selectOptions: {},
   isInitializing: false,
 };
@@ -317,6 +320,313 @@ async function request(method, path, body = null) {
 function formatMoney(value) {
   const n = Number(value || 0);
   return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function defaultSignerName() {
+  return String(state.user?.full_name || state.user?.username || "Authorized User");
+}
+
+function defaultCompanyBranding() {
+  return {
+    companyName: "NewApp Accounting",
+    companyTaxId: "",
+    companyAddress: "",
+    companySignatureImageData: "",
+  };
+}
+
+function normalizedBranding(branding) {
+  const defaults = defaultCompanyBranding();
+  return {
+    companyName: String(branding?.companyName ?? defaults.companyName).trim() || defaults.companyName,
+    companyTaxId: String(branding?.companyTaxId ?? "").trim(),
+    companyAddress: String(branding?.companyAddress ?? "").trim(),
+    companySignatureImageData: String(branding?.companySignatureImageData ?? "").trim(),
+  };
+}
+
+async function loadCompanyProfile() {
+  const payload = await request("GET", "/company-profile");
+  state.companyProfile = normalizedBranding({
+    companyName: payload?.company_name,
+    companyTaxId: payload?.company_tax_id,
+    companyAddress: payload?.company_address,
+    companySignatureImageData: payload?.company_signature_image_data,
+  });
+  state.billSignatureImageData = state.companyProfile.companySignatureImageData;
+  syncInvoiceBrandingControls(state.companyProfile);
+  renderInvoiceBillPreviews();
+}
+
+async function saveCompanyProfile() {
+  const branding = normalizedBranding(currentBillBrandingSettings());
+  const payload = await request("PUT", "/company-profile", {
+    company_name: branding.companyName,
+    company_tax_id: branding.companyTaxId,
+    company_address: branding.companyAddress,
+    company_signature_image_data: branding.companySignatureImageData,
+  });
+  state.companyProfile = normalizedBranding({
+    companyName: payload?.company_name,
+    companyTaxId: payload?.company_tax_id,
+    companyAddress: payload?.company_address,
+    companySignatureImageData: payload?.company_signature_image_data,
+  });
+  state.billSignatureImageData = state.companyProfile.companySignatureImageData;
+  syncInvoiceBrandingControls(state.companyProfile);
+  renderInvoiceBillPreviews();
+}
+
+function findInvoiceById(id) {
+  return state.invoices.find((x) => x.id === id) || null;
+}
+
+function resolveInvoiceLines(invoice) {
+  return (invoice?.lines || []).map((line) => {
+    const item = state.items.find((i) => i.id === line.item_id);
+    const qty = Number(line.qty || 0);
+    const unitPrice = Number(line.unit_price || 0);
+    const lineTotal = Number(line.line_total ?? (qty * unitPrice));
+    return {
+      itemLabel: item ? `${item.sku} - ${item.name}` : `Item ${line.item_id}`,
+      qty,
+      unitPrice,
+      lineTotal,
+    };
+  });
+}
+
+function buildInvoiceBillMarkup(invoice, options = {}) {
+  if (!invoice) {
+    return '<div class="invoice-bill-preview empty">Invoice not found.</div>';
+  }
+  const party = state.parties.find((p) => p.id === invoice.party_id);
+  const lines = resolveInvoiceLines(invoice);
+  const includeSignature = Boolean(options.includeSignature);
+  const signerName = String(options.signerName || defaultSignerName()).trim() || defaultSignerName();
+  const branding = {
+    ...defaultCompanyBranding(),
+    ...(options.branding || {}),
+  };
+  const dueDate = invoice.due_date || "";
+  const lineRows = lines.length
+    ? lines
+      .map(
+        (line) => `<tr>
+          <td>${escapeHtml(line.itemLabel)}</td>
+          <td class="num">${escapeHtml(String(line.qty))}</td>
+          <td class="num">${escapeHtml(formatMoney(line.unitPrice))}</td>
+          <td class="num">${escapeHtml(formatMoney(line.lineTotal))}</td>
+        </tr>`
+      )
+      .join("")
+    : '<tr><td colspan="4">No lines available.</td></tr>';
+
+  const signatureBlock = includeSignature
+    ? `<div class="bill-signature"><div class="bill-signature-box">${branding.companySignatureImageData ? `<img class="bill-signature-image" src="${escapeHtml(branding.companySignatureImageData)}" alt="Signature" />` : ""}<div class="bill-signature-line">Authorized Signatory<br>${escapeHtml(signerName)}</div></div></div>`
+    : "";
+
+  return `
+    <div class="bill-head">
+      <div>
+        <h4 class="bill-title">TAX INVOICE</h4>
+        <div class="bill-kv"><strong>${escapeHtml(branding.companyName)}</strong></div>
+        ${branding.companyAddress ? `<div class="bill-kv">${escapeHtml(branding.companyAddress)}</div>` : ""}
+        ${branding.companyTaxId ? `<div class="bill-kv"><strong>Tax ID:</strong> ${escapeHtml(branding.companyTaxId)}</div>` : ""}
+        <div class="bill-kv">Invoice #${escapeHtml(String(invoice.id))}</div>
+      </div>
+      <div>
+        <div class="bill-kv"><strong>Bill To:</strong> ${escapeHtml(party ? party.name : `Party ${invoice.party_id}`)}</div>
+        <div class="bill-kv"><strong>Type:</strong> ${escapeHtml(party ? party.party_type : "customer")}</div>
+        <div class="bill-kv"><strong>Invoice Date:</strong> ${escapeHtml(String(invoice.invoice_date || ""))}</div>
+        <div class="bill-kv"><strong>Due Date:</strong> ${escapeHtml(String(dueDate))}</div>
+        <div class="bill-kv"><strong>Status:</strong> ${escapeHtml(String(invoice.status || ""))}</div>
+      </div>
+    </div>
+    <table class="bill-lines">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th class="num">Qty</th>
+          <th class="num">Rate</th>
+          <th class="num">Amount</th>
+        </tr>
+      </thead>
+      <tbody>${lineRows}</tbody>
+    </table>
+    <div class="bill-totals">
+      <div class="bill-total-row"><span>Subtotal</span><span>${escapeHtml(formatMoney(invoice.subtotal))}</span></div>
+      <div class="bill-total-row"><span>Tax</span><span>${escapeHtml(formatMoney(invoice.tax_total))}</span></div>
+      <div class="bill-total-row grand"><span>Grand Total</span><span>${escapeHtml(formatMoney(invoice.grand_total))}</span></div>
+    </div>
+    ${signatureBlock}
+  `;
+}
+
+function syncInvoiceSignatureControls(includeSignature, signerName) {
+  const toggles = ["invoiceBillSignatureToggle", "invoiceCreateSignatureToggle"];
+  const inputs = ["invoiceBillSignatureName", "invoiceCreateSignatureName"];
+  toggles.forEach((id) => {
+    const el = byId(id);
+    if (el) {
+      el.checked = includeSignature;
+    }
+  });
+  inputs.forEach((id) => {
+    const el = byId(id);
+    if (el && el.value !== signerName) {
+      el.value = signerName;
+    }
+  });
+}
+
+function syncInvoiceBrandingControls(branding) {
+  const profile = normalizedBranding(branding || state.companyProfile || defaultCompanyBranding());
+  const inputs = [
+    ["invoiceBillCompanyName", profile.companyName],
+    ["invoiceCreateCompanyName", profile.companyName],
+    ["invoiceBillCompanyTaxId", profile.companyTaxId],
+    ["invoiceCreateCompanyTaxId", profile.companyTaxId],
+    ["invoiceBillCompanyAddress", profile.companyAddress],
+    ["invoiceCreateCompanyAddress", profile.companyAddress],
+  ];
+  inputs.forEach(([id, value]) => {
+    const el = byId(id);
+    if (el && el.value !== value) {
+      el.value = value;
+    }
+  });
+
+  const hasImage = Boolean(state.billSignatureImageData || profile.companySignatureImageData);
+  const statusText = hasImage ? "Signature image ready." : "No signature image selected.";
+  ["invoiceBillSignatureImageStatus", "invoiceCreateSignatureImageStatus"].forEach((id) => {
+    const statusEl = byId(id);
+    if (statusEl) {
+      statusEl.textContent = statusText;
+    }
+  });
+}
+
+function currentBillBrandingSettings() {
+  const defaults = normalizedBranding(state.companyProfile || defaultCompanyBranding());
+  return {
+    companyName: String(byId("invoiceBillCompanyName")?.value || byId("invoiceCreateCompanyName")?.value || defaults.companyName).trim() || defaults.companyName,
+    companyTaxId: String(byId("invoiceBillCompanyTaxId")?.value || byId("invoiceCreateCompanyTaxId")?.value || "").trim(),
+    companyAddress: String(byId("invoiceBillCompanyAddress")?.value || byId("invoiceCreateCompanyAddress")?.value || "").trim(),
+    companySignatureImageData: String(state.billSignatureImageData || defaults.companySignatureImageData || "").trim(),
+  };
+}
+
+function applySignatureImageData(dataUrl) {
+  state.billSignatureImageData = String(dataUrl || "").trim();
+  syncInvoiceBrandingControls(currentBillBrandingSettings());
+  renderInvoiceBillPreviews();
+}
+
+function readSignatureImageFile(file) {
+  if (!file) {
+    return Promise.resolve("");
+  }
+  if (file.type !== "image/png") {
+    throw new Error("Only PNG signature images are supported");
+  }
+  if (file.size > 1024 * 1024) {
+    throw new Error("Signature image must be 1MB or smaller");
+  }
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Failed to read signature image"));
+    reader.readAsDataURL(file);
+  });
+}
+
+function currentBillSignatureSettings() {
+  const include = byId("invoiceBillSignatureToggle")?.checked || byId("invoiceCreateSignatureToggle")?.checked || false;
+  const signer = byId("invoiceBillSignatureName")?.value || byId("invoiceCreateSignatureName")?.value || defaultSignerName();
+  return { includeSignature: include, signerName: signer };
+}
+
+function renderInvoiceBillPreviews() {
+  const settings = currentBillSignatureSettings();
+  const branding = currentBillBrandingSettings();
+  const listPreview = byId("invoiceBillPreview");
+  const createPreview = byId("createdInvoiceBillPreview");
+  const selectedInvoice = findInvoiceById(Number(state.selectedInvoiceId || 0));
+  const createdInvoice = findInvoiceById(Number(state.latestCreatedInvoiceId || 0));
+
+  if (listPreview) {
+    if (selectedInvoice) {
+      listPreview.classList.remove("empty");
+      listPreview.innerHTML = buildInvoiceBillMarkup(selectedInvoice, { ...settings, branding });
+    } else {
+      listPreview.classList.add("empty");
+      listPreview.textContent = "Select an invoice row to view printable bill preview.";
+    }
+  }
+  if (createPreview) {
+    if (createdInvoice) {
+      createPreview.classList.remove("empty");
+      createPreview.innerHTML = buildInvoiceBillMarkup(createdInvoice, { ...settings, branding });
+    } else {
+      createPreview.classList.add("empty");
+      createPreview.textContent = "Create an invoice to generate a printable bill preview.";
+    }
+  }
+}
+
+function openInvoiceBillWindow(invoice, autoPrint = true) {
+  if (!invoice) {
+    throw new Error("Select an invoice to print");
+  }
+  const settings = currentBillSignatureSettings();
+  const branding = currentBillBrandingSettings();
+  const win = window.open("", "_blank", "width=900,height=980");
+  if (!win) {
+    throw new Error("Popup blocked by browser");
+  }
+  const markup = buildInvoiceBillMarkup(invoice, { ...settings, branding });
+  win.document.write(`<!doctype html><html><head><title>Invoice #${invoice.id}</title><style>
+    body{font-family:Arial,sans-serif;padding:20px;color:#0f172a}
+    .bill-head{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #cbd5e1;padding-bottom:10px;margin-bottom:10px}
+    .bill-title{margin:0 0 6px;font-size:24px;letter-spacing:1px}
+    .bill-kv{font-size:13px;line-height:1.45}
+    .bill-lines{width:100%;border-collapse:collapse;margin-top:10px}
+    .bill-lines th,.bill-lines td{border-bottom:1px solid #e2e8f0;padding:8px 6px;font-size:13px}
+    .bill-lines th{text-transform:uppercase;font-size:11px;color:#475569;text-align:left}
+    .num{text-align:right}
+    .bill-totals{margin-top:14px;margin-left:auto;max-width:320px}
+    .bill-total-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #cbd5e1}
+    .bill-total-row.grand{font-weight:700;border-bottom:0}
+    .bill-signature{margin-top:24px;display:flex;justify-content:flex-end}
+    .bill-signature-box{width:260px;text-align:center}
+    .bill-signature-image{max-width:220px;max-height:80px;object-fit:contain;display:block;margin:0 0 8px auto}
+    .bill-signature-line{border-top:1px solid #334155;padding-top:4px;margin-top:32px;font-size:12px}
+  </style></head><body>${markup}</body></html>`);
+  win.document.close();
+  win.focus();
+  if (autoPrint) {
+    win.print();
+  }
+  return win;
+}
+
+function printInvoiceBill(invoice) {
+  openInvoiceBillWindow(invoice, true);
+}
+
+function downloadInvoiceBillPdf(invoice) {
+  // Browser PDF generation flow: user picks "Save as PDF" in the print dialog.
+  openInvoiceBillWindow(invoice, true);
 }
 
 function isNumericColumn(columnName) {
@@ -1281,9 +1591,12 @@ async function createInvoice() {
   setStatus(`Invoice ${inv.id} created.`);
   clearInvoiceLines();
   setDirty("invoiceCreate", false);
-  setWizardStep("invoiceCreate", 1);
+  setWizardStep("invoiceCreate", 3);
+  state.latestCreatedInvoiceId = inv.id;
+  state.selectedInvoiceId = inv.id;
   updateInvoiceReview();
   await loadInvoices();
+  renderInvoiceBillPreviews();
 }
 
 async function createOrder() {
@@ -1311,6 +1624,12 @@ async function loadInvoices() {
   renderDeleteTable("invoicesDeleteTable", ["id", "party_id", "invoice_date", "status", "Actions"], state.invoices, cancelInvoice, "Cancel");
   renderInvoiceList();
   refreshReceiptInvoiceOptions();
+  const selectedId = Number(state.selectedInvoiceId || state.latestCreatedInvoiceId || 0);
+  if (selectedId && findInvoiceById(selectedId)) {
+    showInvoiceDetail(selectedId);
+  } else {
+    renderInvoiceBillPreviews();
+  }
 }
 
 function fillInvoiceEditSelect() {
@@ -1480,6 +1799,7 @@ function showInvoiceDetail(id) {
   state.selectedInvoiceId = id;
   const row = state.invoices.find((x) => x.id === id);
   byId("invoiceDetail").textContent = row ? JSON.stringify(row, null, 2) : "Invoice not found.";
+  renderInvoiceBillPreviews();
 }
 
 function showOrderDetail(id) {
@@ -2076,6 +2396,63 @@ function bind() {
     renderOrderList();
   });
 
+  const refreshBillPreviewFromControls = () => {
+    const settings = currentBillSignatureSettings();
+    const branding = currentBillBrandingSettings();
+    syncInvoiceSignatureControls(settings.includeSignature, settings.signerName);
+    syncInvoiceBrandingControls(branding);
+    renderInvoiceBillPreviews();
+  };
+  byId("invoiceBillSignatureToggle")?.addEventListener("change", refreshBillPreviewFromControls);
+  byId("invoiceCreateSignatureToggle")?.addEventListener("change", refreshBillPreviewFromControls);
+  byId("invoiceBillSignatureName")?.addEventListener("input", refreshBillPreviewFromControls);
+  byId("invoiceCreateSignatureName")?.addEventListener("input", refreshBillPreviewFromControls);
+  byId("invoiceBillCompanyName")?.addEventListener("input", refreshBillPreviewFromControls);
+  byId("invoiceCreateCompanyName")?.addEventListener("input", refreshBillPreviewFromControls);
+  byId("invoiceBillCompanyTaxId")?.addEventListener("input", refreshBillPreviewFromControls);
+  byId("invoiceCreateCompanyTaxId")?.addEventListener("input", refreshBillPreviewFromControls);
+  byId("invoiceBillCompanyAddress")?.addEventListener("input", refreshBillPreviewFromControls);
+  byId("invoiceCreateCompanyAddress")?.addEventListener("input", refreshBillPreviewFromControls);
+  byId("invoiceBillSignatureImage")?.addEventListener("change", () => execute(async () => {
+    const file = byId("invoiceBillSignatureImage")?.files?.[0] || byId("invoiceCreateSignatureImage")?.files?.[0] || null;
+    const dataUrl = await readSignatureImageFile(file);
+    applySignatureImageData(dataUrl);
+  }, "Signature image loaded."));
+  byId("invoiceCreateSignatureImage")?.addEventListener("change", () => execute(async () => {
+    const file = byId("invoiceCreateSignatureImage")?.files?.[0] || byId("invoiceBillSignatureImage")?.files?.[0] || null;
+    const dataUrl = await readSignatureImageFile(file);
+    applySignatureImageData(dataUrl);
+  }, "Signature image loaded."));
+  byId("clearInvoiceBillSignatureImageBtn")?.addEventListener("click", () => execute(async () => {
+    byId("invoiceBillSignatureImage").value = "";
+    byId("invoiceCreateSignatureImage").value = "";
+    applySignatureImageData("");
+  }, "Signature image cleared."));
+  byId("clearInvoiceCreateSignatureImageBtn")?.addEventListener("click", () => execute(async () => {
+    byId("invoiceBillSignatureImage").value = "";
+    byId("invoiceCreateSignatureImage").value = "";
+    applySignatureImageData("");
+  }, "Signature image cleared."));
+
+  byId("printInvoiceBillBtn")?.addEventListener("click", () => execute(async () => {
+    const invoice = findInvoiceById(Number(state.selectedInvoiceId || 0));
+    printInvoiceBill(invoice);
+  }, "Invoice bill sent to printer."));
+  byId("printCreatedInvoiceBtn")?.addEventListener("click", () => execute(async () => {
+    const invoice = findInvoiceById(Number(state.latestCreatedInvoiceId || state.selectedInvoiceId || 0));
+    printInvoiceBill(invoice);
+  }, "Invoice bill sent to printer."));
+  byId("downloadInvoicePdfBtn")?.addEventListener("click", () => execute(async () => {
+    const invoice = findInvoiceById(Number(state.selectedInvoiceId || 0));
+    downloadInvoiceBillPdf(invoice);
+  }, "PDF dialog opened. Choose Save as PDF."));
+  byId("downloadCreatedInvoicePdfBtn")?.addEventListener("click", () => execute(async () => {
+    const invoice = findInvoiceById(Number(state.latestCreatedInvoiceId || state.selectedInvoiceId || 0));
+    downloadInvoiceBillPdf(invoice);
+  }, "PDF dialog opened. Choose Save as PDF."));
+  byId("saveInvoiceBrandingBtn")?.addEventListener("click", () => execute(saveCompanyProfile, "Company branding saved."));
+  byId("saveInvoiceCreateBrandingBtn")?.addEventListener("click", () => execute(saveCompanyProfile, "Company branding saved."));
+
   byId("printInvoiceDetailBtn").addEventListener("click", () => printDetail("Invoice Detail", byId("invoiceDetail").textContent || "No detail selected."));
   byId("printOrderDetailBtn").addEventListener("click", () => printDetail("Sales Order Detail", byId("orderDetail").textContent || "No detail selected."));
   byId("updateInvoiceBtn").addEventListener("click", () => execute(updateInvoiceAction, "Invoice updated."));
@@ -2189,6 +2566,8 @@ async function init() {
     return;
   }
   updateAuthBadge();
+  syncInvoiceSignatureControls(false, defaultSignerName());
+  syncInvoiceBrandingControls(defaultCompanyBranding());
   state.isInitializing = true;
   renderModuleBar();
   const prefs = loadWorkspacePrefs();
@@ -2228,11 +2607,13 @@ async function init() {
   updateOrderReview();
   updateReceiptSummary();
   updateSupplierSummary();
+  renderInvoiceBillPreviews();
 
   setStatus("Ready. Shortcuts: Alt+1..6 modules, Alt+Left/Right actions.");
 
   await execute(async () => {
     await Promise.all([
+      loadCompanyProfile(),
       loadParties(),
       loadItems(),
       loadInvoices(),

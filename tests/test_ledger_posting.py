@@ -1,7 +1,7 @@
-from datetime import date
+﻿from datetime import date
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from app.main import app
 
@@ -97,3 +97,4 @@ def test_invoice_and_receipt_journal_entries_balanced():
     payment_debit, payment_credit = _sum_lines(payment_entries[0]["lines"])
     assert payment_debit == payment_credit
     assert payment_debit == round(float(payment["amount"]), 2)
+

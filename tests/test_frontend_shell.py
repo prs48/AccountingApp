@@ -1,4 +1,4 @@
-from fastapi.testclient import TestClient
+﻿from starlette.testclient import TestClient
 
 from app.main import app
 
@@ -38,3 +38,36 @@ def test_frontend_index_and_assets_available():
     css = client.get("/static/styles.css")
     assert css.status_code == 200
     assert "text/css" in css.headers.get("content-type", "")
+
+
+def test_masters_delivery_payment_hierarchy_markers_present():
+    masters = client.get("/masters")
+    assert masters.status_code == 200
+    html = masters.text
+
+    # Delivery structure
+    assert 'id="view-delivery-create"' in html
+    assert "Delivery Header" in html
+    assert "Line Delivery" in html
+    assert 'class="cta-row"' in html
+    assert 'id="createDeliveryBtn"' in html
+
+    # Customer receipt structure
+    assert 'id="view-payment-receipt"' in html
+    assert "Receipt Header" in html
+    assert "Invoice Allocation" in html
+    assert 'id="createReceiptBtn"' in html
+
+    # Supplier payment structure
+    assert 'id="view-payment-supplier-payment"' in html
+    assert "Supplier Payment Header" in html
+    assert "Purchase Bill Allocation" in html
+    assert 'id="createSupplierPaymentBtn"' in html
+
+    css = client.get("/static/styles.css")
+    assert css.status_code == 200
+    css_text = css.text
+    assert ".flow-section" in css_text
+    assert ".subhead" in css_text
+    assert ".cta-row" in css_text
+

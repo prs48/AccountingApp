@@ -10,8 +10,11 @@ This repository contains an MVP backend for managing:
 ## Quick start
 
 1. Create and activate a virtual environment.
+   Windows PowerShell example:
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
 2. Install dependencies:
-   pip install -r requirements.txt
+   python -m pip install -r requirements.txt
 3. Run the API:
    uvicorn app.main:app --reload
 4. Open docs:
@@ -22,6 +25,19 @@ This repository contains an MVP backend for managing:
    http://127.0.0.1:8000/dashboard
 7. Open Sprint 2 master data screen (after login):
    http://127.0.0.1:8000/masters
+
+## Dependency hygiene
+
+Use these checks after dependency updates:
+
+1. Verify installed packages are consistent:
+   python -m pip check
+2. Run automated tests:
+   pytest
+
+Notes:
+- Test suite uses Starlette TestClient with `httpx2` (pinned in requirements.txt).
+- Keep dependencies pinned in requirements.txt for reproducible local runs.
 
 ## API modules
 

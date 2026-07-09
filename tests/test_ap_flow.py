@@ -1,7 +1,7 @@
-from datetime import date
+﻿from datetime import date
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from app.main import app
 
@@ -109,3 +109,4 @@ def test_purchase_bill_and_payment_allocation_flow():
     payment_credit = round(sum(float(line["credit"]) for line in payment_entries[0]["lines"]), 2)
     assert payment_debit == payment_credit
     assert payment_debit == round(float(payment["amount"]), 2)
+

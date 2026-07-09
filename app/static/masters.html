@@ -214,6 +214,29 @@
         <div id="invoiceReviewSummary" class="summary-grid"></div>
         <div class="panel detail-panel"><pre id="invoiceReviewMeta"></pre></div>
         <div class="table-wrap"><table id="invoiceReviewLinesTable"></table></div>
+        <div class="flow-section">
+          <div class="panel-head split">
+            <h3 class="subhead">Bill Preview</h3>
+            <div class="inline-controls">
+              <label class="check-inline" for="invoiceCreateSignatureToggle"><input id="invoiceCreateSignatureToggle" type="checkbox" /> Include Signature</label>
+              <input id="invoiceCreateSignatureName" type="text" placeholder="Signer name" />
+              <button class="btn alt" id="saveInvoiceCreateBrandingBtn">Save Profile</button>
+              <button class="btn alt" id="downloadCreatedInvoicePdfBtn">Download PDF</button>
+              <button class="btn alt" id="printCreatedInvoiceBtn">Print Bill</button>
+            </div>
+          </div>
+          <div class="bill-brand-grid">
+            <input id="invoiceCreateCompanyName" type="text" placeholder="Company name" />
+            <input id="invoiceCreateCompanyTaxId" type="text" placeholder="Tax ID / GSTIN" />
+            <input id="invoiceCreateCompanyAddress" type="text" placeholder="Company address" />
+          </div>
+          <div class="inline-controls">
+            <input id="invoiceCreateSignatureImage" type="file" accept="image/png" />
+            <button class="btn alt" id="clearInvoiceCreateSignatureImageBtn">Clear Signature Image</button>
+            <span id="invoiceCreateSignatureImageStatus" class="hint-text">No signature image selected.</span>
+          </div>
+          <div id="createdInvoiceBillPreview" class="invoice-bill-preview empty">Create an invoice to generate a printable bill preview.</div>
+        </div>
         <div class="inline-controls">
           <button class="btn alt" id="invoiceBackToStep2Btn">Back</button>
           <button class="btn" id="createInvoiceBtn">Create Invoice</button>
@@ -266,10 +289,31 @@
       </div>
       <div class="panel detail-panel">
         <div class="panel-head split">
-          <h3>Invoice Detail</h3>
-          <button class="btn alt" id="printInvoiceDetailBtn">Print Detail</button>
+          <h3>Invoice Bill</h3>
+          <div class="inline-controls">
+            <label class="check-inline" for="invoiceBillSignatureToggle"><input id="invoiceBillSignatureToggle" type="checkbox" /> Include Signature</label>
+            <input id="invoiceBillSignatureName" type="text" placeholder="Signer name" />
+            <button class="btn alt" id="saveInvoiceBrandingBtn">Save Profile</button>
+            <button class="btn alt" id="downloadInvoicePdfBtn">Download PDF</button>
+            <button class="btn alt" id="printInvoiceBillBtn">Print Bill</button>
+            <button class="btn alt" id="printInvoiceDetailBtn">Print Raw</button>
+          </div>
         </div>
-        <pre id="invoiceDetail">Select an invoice row to view details.</pre>
+        <div class="bill-brand-grid">
+          <input id="invoiceBillCompanyName" type="text" placeholder="Company name" />
+          <input id="invoiceBillCompanyTaxId" type="text" placeholder="Tax ID / GSTIN" />
+          <input id="invoiceBillCompanyAddress" type="text" placeholder="Company address" />
+        </div>
+        <div class="inline-controls">
+          <input id="invoiceBillSignatureImage" type="file" accept="image/png" />
+          <button class="btn alt" id="clearInvoiceBillSignatureImageBtn">Clear Signature Image</button>
+          <span id="invoiceBillSignatureImageStatus" class="hint-text">No signature image selected.</span>
+        </div>
+        <div id="invoiceBillPreview" class="invoice-bill-preview empty">Select an invoice row to view printable bill preview.</div>
+        <details class="advanced-selector raw-detail-block">
+          <summary>Raw JSON detail</summary>
+          <pre id="invoiceDetail">Select an invoice row to view details.</pre>
+        </details>
       </div>
     </section>
 
