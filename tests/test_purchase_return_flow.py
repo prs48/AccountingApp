@@ -1,7 +1,7 @@
-from datetime import date
+﻿from datetime import date
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from app.main import app
 
@@ -111,3 +111,4 @@ def test_purchase_return_posts_stock_and_journal_and_blocks_overreturn():
 
     second_cancel_resp = client.post(f"/purchase-returns/{purchase_return['id']}/cancel")
     assert second_cancel_resp.status_code == 400
+

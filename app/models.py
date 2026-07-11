@@ -1,7 +1,7 @@
 from datetime import date, datetime, timezone
 from enum import Enum
 
-from sqlalchemy import Date, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, String
+from sqlalchemy import Date, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -75,6 +75,17 @@ class AccountType(str, Enum):
 class FinancialPeriodStatus(str, Enum):
     OPEN = "open"
     CLOSED = "closed"
+
+
+class CompanyProfile(Base):
+    __tablename__ = "company_profile"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    company_name: Mapped[str] = mapped_column(String(200), default="NewApp Accounting")
+    company_tax_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    company_address: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    company_signature_image_data: Mapped[str | None] = mapped_column(Text, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
 
 class Party(Base):

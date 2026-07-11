@@ -1,7 +1,7 @@
-from datetime import date
+﻿from datetime import date
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from app.main import app
 
@@ -81,3 +81,4 @@ def test_create_receipt_with_invoice_allocation():
     assert balance_resp.status_code == 200
     balance = balance_resp.json()
     assert balance["outstanding"] == 0.0
+

@@ -1,7 +1,7 @@
-from datetime import date, timedelta
+﻿from datetime import date, timedelta
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from app.main import app
 
@@ -90,3 +90,4 @@ def test_closed_period_blocks_posting_and_reopen_allows_it():
         },
     )
     assert invoice_resp.status_code == 200
+

@@ -1,7 +1,7 @@
-from datetime import date, timedelta
+﻿from datetime import date, timedelta
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from app.main import app
 
@@ -257,3 +257,4 @@ def test_sales_order_update_and_cancel():
     cancel_resp = client.post(f"/sales-orders/{order_id}/cancel")
     assert cancel_resp.status_code == 200
     assert cancel_resp.json()["status"] == "canceled"
+

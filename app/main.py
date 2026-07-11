@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.db import Base, engine, get_db
 from app.routers import (
     auth,
+	company_profile,
     deliveries,
 	financial_periods,
 	health,
@@ -171,6 +172,7 @@ def frontend_masters() -> FileResponse:
 
 app.include_router(health.router)
 app.include_router(auth.router)
+app.include_router(company_profile.router)
 app.include_router(financial_periods.router)
 app.include_router(parties.router)
 app.include_router(items.router)

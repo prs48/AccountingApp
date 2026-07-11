@@ -1,7 +1,7 @@
-from datetime import date
+﻿from datetime import date
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from app.main import app
 
@@ -111,3 +111,4 @@ def test_cancel_delivery_blocked_if_invoiced_qty_would_exceed_delivered():
 
     cancel_resp = client.post(f"/deliveries/{delivery_id}/cancel")
     assert cancel_resp.status_code == 400
+

@@ -1,7 +1,7 @@
-from datetime import date, timedelta
+﻿from datetime import date, timedelta
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from app.main import app
 
@@ -120,3 +120,4 @@ def test_ar_and_ap_aging_reports_bucket_outstanding_correctly():
     assert ap_row["bucket"] == "61-90"
     expected_outstanding = round(float(bill["grand_total"]) - 50.0, 2)
     assert round(float(ap_row["outstanding"]), 2) == expected_outstanding
+

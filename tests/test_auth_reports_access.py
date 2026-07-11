@@ -1,6 +1,6 @@
-from datetime import date
+﻿from datetime import date
 
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from app.main import app
 
@@ -35,3 +35,4 @@ def test_reports_enforce_reporter_or_admin_role():
         headers={"Authorization": f"Bearer {reporter_token}"},
     )
     assert allowed.status_code == 200
+

@@ -1,7 +1,7 @@
-from datetime import date
+﻿from datetime import date
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
+from starlette.testclient import TestClient
 
 from app.main import app
 
@@ -118,3 +118,4 @@ def test_quote_to_order_and_partial_invoice_flow():
     orders_resp3 = client.get("/sales-orders")
     order3 = next(o for o in orders_resp3.json() if o["id"] == order_id)
     assert order3["status"] == "completed"
+

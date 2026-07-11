@@ -633,3 +633,20 @@ class LoginResponse(BaseModel):
     username: str
     role: str
     full_name: str
+
+
+class CompanyProfileUpdate(BaseModel):
+    company_name: str = Field(min_length=1, max_length=200)
+    company_tax_id: str = Field(default="", max_length=100)
+    company_address: str = Field(default="", max_length=300)
+    company_signature_image_data: str = Field(default="")
+
+
+class CompanyProfileRead(BaseModel):
+    id: int
+    company_name: str
+    company_tax_id: str
+    company_address: str
+    company_signature_image_data: str
+
+    model_config = ConfigDict(from_attributes=True)
