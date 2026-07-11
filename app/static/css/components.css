@@ -1,0 +1,188 @@
+/* components.css — Reusable UI components
+	 - Owns only components (buttons, cards, badges, KPI cards, alerts,
+		 status pills, avatars, chips, divider, empty state, skeletons,
+		 dropdowns, tooltips, spinners, section titles, action groups)
+	 - Uses tokens from `theme.css` only. No hardcoded colors, spacing,
+		 fonts or !important. No layout, forms, tables, modals.
+*/
+
+/* Buttons */
+.btn{
+	display:inline-flex;
+	align-items:center;
+	gap:var(--space-sm);
+	padding:var(--space-sm) var(--space-md);
+	border-radius:var(--radius-sm);
+	border:1px solid transparent;
+	background:transparent;
+	color:var(--text);
+	font-family:inherit;
+	font-size:var(--font-size-base);
+	font-weight:var(--fw-medium);
+	line-height:1;
+	cursor:pointer;
+}
+.btn:disabled{opacity:.6;cursor:not-allowed;pointer-events:none}
+
+/* Interaction states (hover / focus-visible / active) — no animations */
+/*.btn:hover{filter:brightness(.98)}*/
+.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+/* .btn:active{transform:translateY(0)} */
+
+.btn-primary{background:var(--primary);color:var(--surface);border-color:var(--primary)}
+.btn-primary:hover{background:var(--primary-600)}
+.btn-primary:active{background:var(--primary-600)}
+
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--border)}
+.btn-secondary:hover{background:var(--surface-hover)}
+.btn-secondary:active{background:var(--surface-active)}
+
+.btn-outline{background:transparent;color:var(--primary);border-color:var(--primary)}
+.btn-outline:hover{background:var(--primary);color:var(--surface)}
+.btn-outline:active{background:var(--primary-600);border-color:var(--primary-600)}
+
+.btn-danger{background:var(--danger);color:var(--surface);border-color:var(--danger)}
+.btn-danger:hover{background:var(--danger)}
+.btn-success{background:var(--success-dark);color:var(--surface);border-color:var(--success-dark)}
+.btn-success:hover{background:var(--success-dark)}
+
+.btn-icon{background:transparent;border-color:transparent;padding:calc(var(--space-xs));width:var(--space-xl);height:var(--space-xl);justify-content:center}
+.btn-sm{padding:var(--space-xs) var(--space-sm);font-size:calc(var(--font-size-base) * 0.85)}
+.btn-lg{padding:var(--space-md) var(--space-lg);font-size:calc(var(--font-size-base) * 1.05)}
+
+/* Cards */
+.card{
+	background:var(--surface);
+	color:var(--text);
+	border-radius:var(--radius-md);
+	padding:var(--space-md);
+	box-shadow:var(--card-shadow);
+	border:1px solid var(--border);
+}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-sm)}
+.card-title{font-weight:var(--fw-medium)}
+.card-subtitle{color:var(--text-secondary);font-size:0.95rem}
+.card-body{padding:0}
+.card-footer{margin-top:var(--space-md);display:flex;gap:var(--space-sm);align-items:center}
+
+/* KPI Cards (small, focused cards used on dashboard) */
+.kpi-card{
+	background:var(--surface);
+	color:var(--text);
+	border-radius:var(--radius-md);
+	padding:var(--space-sm) var(--space-md);
+	box-shadow:var(--card-shadow);
+	display:flex;
+	flex-direction:column;
+	border:1px solid var(--border);
+}
+.kpi-icon{font-size:1.25rem;color:var(--primary);margin-bottom:var(--space-xs)}
+.kpi-title{font-size:0.85rem;color:var(--text-secondary)}
+.kpi-value{font-weight:var(--fw-bold);font-size:1.35rem}
+.kpi-trend{font-size:0.85rem;color:var(--text-secondary)}
+
+/* Badges */
+.badge{
+	display:inline-block;
+	padding:calc(var(--space-xs)) var(--space-sm);
+	border-radius:999px;
+	font-size:0.75rem;
+	font-weight:var(--fw-medium);
+}
+.badge-primary{background:var(--primary);color:var(--surface)}
+.badge-success{background:var(--success-light);color:var(--success-dark)}
+.badge-warning{background:var(--warning-light);color:var(--warning-dark)}
+.badge-danger{background:var(--danger-light);color:var(--danger-dark)}
+.badge-info{background:var(--info-light);color:var(--info-dark)}
+.badge-neutral{background:transparent;color:var(--muted);border:1px solid var(--border)}
+
+/* Status Pills */
+.status-pill{
+	display:inline-flex;
+	align-items:center;
+	padding:calc(var(--space-xs) * 0.75) var(--space-sm);
+	border-radius:999px;
+	font-size:0.85rem;
+	font-weight:var(--fw-medium);
+}
+.status-success{background:var(--success-light);color:var(--success-dark)}
+.status-warning{background:var(--warning-light);color:var(--warning-dark)}
+.status-danger{background:var(--danger-light);color:var(--danger-dark)}
+.status-info{background:var(--info-light);color:var(--info-dark)}
+.status-neutral{background:var(--surface);color:var(--muted);border:1px solid var(--border)}
+
+/* Alerts (visual messaging) */
+.alert{
+	background:var(--surface);
+	color:var(--text);
+	padding:var(--space-sm) var(--space-md);
+	border-radius:var(--radius-sm);
+	border-left:4px solid transparent;
+}
+.alert-success{border-left-color:var(--success-dark);color:var(--text)}
+.alert-warning{border-left-color:var(--warning-dark);color:var(--text)}
+.alert-danger{border-left-color:var(--danger-dark);color:var(--text)}
+.alert-info{border-left-color:var(--info-dark);color:var(--text)}
+
+/* Divider */
+.divider{height:1px;background:var(--border);margin:var(--space-md) 0}
+
+/* Avatar */
+.avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--surface);color:var(--text);overflow:hidden;flex-shrink:0}
+.avatar-sm{width:var(--space-lg);height:var(--space-lg);font-size:0.8rem}
+.avatar-md{width:calc(var(--space-xl));height:calc(var(--space-xl));font-size:0.95rem}
+.avatar-lg{width:calc(var(--space-xl) * 1.25);height:calc(var(--space-xl) * 1.25);font-size:1.05rem}
+
+/* Chip (small pill used for filters) */
+.chip{display:inline-flex;align-items:center;gap:var(--space-xs);padding:var(--space-xs) var(--space-sm);background:var(--surface);border:1px solid var(--border);border-radius:999px;color:var(--text);font-size:0.9rem}
+
+/* Empty State */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--space-lg);color:var(--muted);text-align:center}
+.empty-icon{font-size:2.2rem;color:var(--muted);margin-bottom:var(--space-sm)}
+.empty-title{font-size:1.1rem;font-weight:var(--fw-medium);color:var(--text);margin-bottom:var(--space-xs)}
+.empty-text{font-size:0.95rem;color:var(--muted);margin-bottom:var(--space-sm)}
+.empty-actions{display:flex;gap:var(--space-sm)}
+
+/* Loading Skeleton (static by default; uses theme token) */
+.skeleton{background-color:var(--skeleton-bg);border-radius:var(--radius-sm)}
+.skeleton-line{height:var(--space-sm);border-radius:var(--radius-sm);display:block}
+.skeleton-card{padding:var(--space-md);border-radius:var(--radius-md)}
+.skeleton-avatar{width:var(--space-lg);height:var(--space-lg);border-radius:50%}
+
+/* Dropdown menu (small, reusable menu used across app)
+	 - This is a base; positioning and triggers happen via markup/JS.
+*/
+.dropdown-menu{
+	position:absolute;
+	min-width:160px;
+	background:var(--surface);
+	border:1px solid var(--border);
+	border-radius:var(--radius-sm);
+	box-shadow:var(--card-shadow);
+	padding:var(--space-sm) 0;
+	z-index:var(--z-modal);
+}
+.dropdown-item{display:flex;align-items:center;padding:var(--space-sm) var(--space-md);gap:var(--space-sm);cursor:pointer;color:var(--text);white-space:nowrap}
+.dropdown-item:hover{background:var(--surface-hover)}
+.dropdown-item--danger{color:var(--danger-dark)}
+
+/* Tooltip base */
+.tooltip{position:absolute;display:inline-block;padding:var(--space-xs) var(--space-sm);background:var(--text);color:var(--surface);border-radius:var(--radius-sm);font-size:0.85rem;white-space:nowrap}
+
+/* Spinner (small, used when skeleton isn't appropriate) */
+.spinner{width:1rem;height:1rem;border-radius:50%;border:2px solid var(--border);border-top-color:var(--primary);box-sizing:border-box;animation:spin 650ms linear infinite}
+/* @keyframes spin{to{transform:rotate(360deg)}} */
+
+/* Spinner button state */
+.btn.loading{pointer-events:none;opacity:.85}
+.btn.loading .spinner{margin-right:var(--space-xs)}
+
+/* Section title */
+.section-title{display:flex;flex-direction:column;margin-bottom:var(--space-sm)}
+.section-title__label{font-size:1rem;font-weight:var(--fw-medium);color:var(--text)}
+.section-title__divider{height:1px;background:var(--border);margin-top:var(--space-sm)}
+
+/* Action group */
+.action-group{display:flex;gap:var(--space-sm);align-items:center}
+
+/* Keep components focused and token-driven. Avoid layout or responsive rules here. */

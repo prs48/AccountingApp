@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounting Operations ERP Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/dashboard.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="sidebar__overlay" id="sidebarOverlay" hidden></div>
+      <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+        <div class="sidebar__brand">
+          <div class="sidebar__brand-mark" aria-hidden="true">AO</div>
+          <div>
+            <p class="sidebar__eyebrow">Accounting Operations</p>
+            <h1>ERP</h1>
+          </div>
+        </div>
+
+        <nav class="sidebar__nav" aria-label="Primary navigation">
+          <a class="sidebar__link is-active" href="#">
+            <span class="sidebar__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"></path>
+              </svg>
+            </span>
+            <span>Dashboard</span>
+          </a>
+          <a class="sidebar__link" href="#">
+            <span class="sidebar__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 7h16M7 12h10M9 17h6"></path>
+              </svg>
+            </span>
+            <span>Sales</span>
+          </a>
+          <a class="sidebar__link" href="#">
+            <span class="sidebar__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M5 7h14M7 12h10M9 17h6"></path>
+              </svg>
+            </span>
+            <span>Purchases</span>
+          </a>
+          <a class="sidebar__link" href="#">
+            <span class="sidebar__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="4" y="5" width="16" height="14" rx="2"></rect>
+                <path d="M8 9h8M8 13h5"></path>
+              </svg>
+            </span>
+            <span>Accounting</span>
+          </a>
+          <a class="sidebar__link" href="#">
+            <span class="sidebar__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M6 19V9m6 10V5m6 14v-7"></path>
+              </svg>
+            </span>
+            <span>Reports</span>
+          </a>
+          <a class="sidebar__link" href="#">
+            <span class="sidebar__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M5 20a7 7 0 0 1 14 0"></path>
+              </svg>
+            </span>
+            <span>Contacts</span>
+          </a>
+        </nav>
+
+        <div class="sidebar__footer">
+          <div class="sidebar__footer-card">
+            <p class="sidebar__footer-label">This month</p>
+            <strong>Cash Flow Healthy</strong>
+            <span>+12.8% vs last month</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-panel" id="mainContent">
+        <header class="topbar">
+          <button class="topbar__toggle" id="sidebarToggle" type="button" aria-expanded="false" aria-controls="sidebar">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span class="sr-only">Toggle navigation</span>
+          </button>
+
+          <div class="topbar__content">
+            <nav class="breadcrumb" aria-label="Breadcrumb" id="breadcrumb">
+              <ol>
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Operations</a></li>
+                <li aria-current="page">Dashboard</li>
+              </ol>
+            </nav>
+
+            <div class="topbar__actions">
+              <div class="topbar__status" id="statusBadge" aria-live="polite">
+                <span class="status-dot"></span>
+                System online
+              </div>
+              <div class="topbar__clock" id="liveClock" aria-live="polite"></div>
+              <button class="btn btn--primary" type="button">New Invoice</button>
+            </div>
+          </div>
+        </header>
+
+        <section class="page-header" aria-labelledby="pageTitle">
+          <div>
+            <p class="eyebrow">Executive control center</p>
+            <h2 id="pageTitle">Financial health overview</h2>
+            <p class="page-header__text">Monitor receivables, payables, sales momentum, and cash movement from a single secure workspace.</p>
+          </div>
+          <div class="page-header__pill">Last synced 5 mins ago</div>
+        </section>
+
+        <section class="hero-card" aria-label="Key performance summary">
+          <div class="hero-card__copy">
+            <p class="eyebrow">Today at a glance</p>
+            <h3>Revenue confidence remains strong with disciplined liquidity.</h3>
+            <p>Collections are ahead of target, outstanding invoices are under control, and your operations team has cleared the day’s priority queue.</p>
+          </div>
+          <div class="hero-card__metrics">
+            <div>
+              <span>Receivables</span>
+              <strong>₹4.82L</strong>
+            </div>
+            <div>
+              <span>Payables</span>
+              <strong>₹2.31L</strong>
+            </div>
+            <div>
+              <span>Net cash</span>
+              <strong>₹2.51L</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Financial summary cards">
+          <article class="card stat-card">
+            <div class="stat-card__label">Total Sales</div>
+            <div class="stat-card__value">₹18.4L</div>
+            <div class="stat-card__meta positive">+8.2% this month</div>
+          </article>
+          <article class="card stat-card">
+            <div class="stat-card__label">Pending Orders</div>
+            <div class="stat-card__value">24</div>
+            <div class="stat-card__meta">3 due today</div>
+          </article>
+          <article class="card stat-card">
+            <div class="stat-card__label">Open Invoices</div>
+            <div class="stat-card__value">12</div>
+            <div class="stat-card__meta warning">2 overdue</div>
+          </article>
+          <article class="card stat-card">
+            <div class="stat-card__label">Stock Alerts</div>
+            <div class="stat-card__value">6</div>
+            <div class="stat-card__meta">2 low-quantity</div>
+          </article>
+        </section>
+
+        <section class="content-grid" aria-label="Operational panels">
+          <article class="card panel-card">
+            <div class="panel-card__header">
+              <div>
+                <p class="eyebrow">Cash movement</p>
+                <h3>Weekly activity</h3>
+              </div>
+              <a href="#" class="text-link">View report</a>
+            </div>
+            <div class="chart" role="img" aria-label="Bar chart of weekly activity">
+              <div class="chart__bar chart__bar--one"></div>
+              <div class="chart__bar chart__bar--two"></div>
+              <div class="chart__bar chart__bar--three"></div>
+              <div class="chart__bar chart__bar--four"></div>
+              <div class="chart__bar chart__bar--five"></div>
+              <div class="chart__bar chart__bar--six"></div>
+            </div>
+          </article>
+
+          <article class="card panel-card">
+            <div class="panel-card__header">
+              <div>
+                <p class="eyebrow">Priority queue</p>
+                <h3>Upcoming actions</h3>
+              </div>
+            </div>
+            <ul class="task-list">
+              <li>
+                <span class="task-list__dot"></span>
+                <div>
+                  <strong>Reconcile bank deposit</strong>
+                  <p>09:30 • Finance</p>
+                </div>
+              </li>
+              <li>
+                <span class="task-list__dot"></span>
+                <div>
+                  <strong>Approve supplier bill</strong>
+                  <p>11:00 • Procurement</p>
+                </div>
+              </li>
+              <li>
+                <span class="task-list__dot"></span>
+                <div>
+                  <strong>Follow up on overdue invoice</strong>
+                  <p>14:00 • Collections</p>
+                </div>
+              </li>
+            </ul>
+          </article>
+        </section>
+
+        <section class="content-grid content-grid--wide" aria-label="Recent activity and document status">
+          <article class="card panel-card">
+            <div class="panel-card__header">
+              <div>
+                <p class="eyebrow">Recent activity</p>
+                <h3>Latest documents</h3>
+              </div>
+              <a href="#" class="text-link">Open ledger</a>
+            </div>
+            <div class="table-shell">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Document</th>
+                    <th scope="col">Party</th>
+                    <th scope="col">Amount</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Invoice #INV-1042</td>
+                    <td>Northwind Traders</td>
+                    <td>₹84,500</td>
+                    <td><span class="pill pill--success">Posted</span></td>
+                  </tr>
+                  <tr>
+                    <td>Purchase Bill #PB-221</td>
+                    <td>Metro Supplies</td>
+                    <td>₹41,120</td>
+                    <td><span class="pill pill--warning">Pending</span></td>
+                  </tr>
+                  <tr>
+                    <td>Receipt #RC-118</td>
+                    <td>Blue Peak Ltd</td>
+                    <td>₹19,900</td>
+                    <td><span class="pill pill--success">Cleared</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card panel-card">
+            <div class="panel-card__header">
+              <div>
+                <p class="eyebrow">Operational health</p>
+                <h3>Control points</h3>
+              </div>
+            </div>
+            <div class="status-stack">
+              <div class="status-stack__item">
+                <strong>GST filing</strong>
+                <span>Ready for submission</span>
+              </div>
+              <div class="status-stack__item">
+                <strong>Financial period</strong>
+                <span>Open and active</span>
+              </div>
+              <div class="status-stack__item">
+                <strong>Approval workflow</strong>
+                <span>4 approvals pending</span>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="/static/dashboard-shell.js" defer></script>
+  </body>
+</html>

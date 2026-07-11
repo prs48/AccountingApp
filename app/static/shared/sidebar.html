@@ -1,0 +1,94 @@
+<!-- Sidebar fragment — extracted from dashboard.html; include where needed -->
+<div class="sidebar__overlay" id="sidebarOverlay" hidden></div>
+<aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+  <div class="sidebar__brand">
+    <div class="sidebar__brand-mark" aria-hidden="true">AO</div>
+    <div>
+      <p class="sidebar__eyebrow">Accounting Operations</p>
+      <h1>ERP</h1>
+    </div>
+  </div>
+
+  <nav class="sidebar__nav" aria-label="Primary navigation">
+    <a class="sidebar__link is-active" href="#">
+      <span class="sidebar__icon" aria-hidden="true"><i data-lucide="layout-grid"></i></span>
+      <span>Dashboard</span>
+    </a>
+
+    <div class="sidebar__group">
+      <button class="sidebar__group-toggle" type="button" aria-expanded="true">
+        <span class="sidebar__group-title">Sales</span>
+        <i data-lucide="chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="sidebar__group-body">
+        <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="file-text"></i></span><span>Quotations</span></a>
+        <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="shopping-cart"></i></span><span>Sales Orders</span></a>
+        <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="truck"></i></span><span>Deliveries</span></a>
+        <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="receipt"></i></span><span>Invoices</span></a>
+        <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="rotate-ccw"></i></span><span>Sales Returns</span></a>
+      </div>
+    </div>
+
+    <div class="sidebar__group">
+      <button class="sidebar__group-toggle" type="button" aria-expanded="true">
+        <span class="sidebar__group-title">Purchases</span>
+        <i data-lucide="chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="sidebar__group-body">
+        <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="shopping-bag"></i></span><span>Purchase Bills</span></a>
+        <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="undo-2"></i></span><span>Purchase Returns</span></a>
+      </div>
+    </div>
+
+    <div class="sidebar__group">
+      <button class="sidebar__group-toggle" type="button" aria-expanded="true">
+        <span class="sidebar__group-title">Inventory</span>
+        <i data-lucide="chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="sidebar__group-body">
+        <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="boxes"></i></span><span>Items</span></a>
+        <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="package"></i></span><span>Stock</span></a>
+      </div>
+    </div>
+
+    <div class="sidebar__group">
+      <button class="sidebar__group-toggle" type="button" aria-expanded="true">
+        <span class="sidebar__group-title">Parties</span>
+        <i data-lucide="chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="sidebar__group-body">
+        <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="users"></i></span><span>Customers</span></a>
+        <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="building-2"></i></span><span>Suppliers</span></a>
+      </div>
+    </div>
+
+    <div class="sidebar__group">
+      <button class="sidebar__group-toggle" type="button" aria-expanded="true">
+        <span class="sidebar__group-title">Finance</span>
+        <i data-lucide="chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="sidebar__group-body">
+        <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="wallet"></i></span><span>Payments</span></a>
+        <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="book-open"></i></span><span>Ledger</span></a>
+        <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="calendar-days"></i></span><span>Financial Period</span></a>
+      </div>
+    </div>
+
+    <a class="sidebar__link" href="#">
+      <span class="sidebar__icon" aria-hidden="true"><i data-lucide="bar-chart-3"></i></span>
+      <span>Reports</span>
+    </a>
+    <a class="sidebar__link" href="#">
+      <span class="sidebar__icon" aria-hidden="true"><i data-lucide="settings"></i></span>
+      <span>Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar__footer">
+    <div class="sidebar__footer-card">
+      <p class="sidebar__footer-label">This month</p>
+      <strong>Cash Flow Healthy</strong>
+      <span>+12.8% vs last month</span>
+    </div>
+  </div>
+</aside>

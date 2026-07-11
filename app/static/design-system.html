@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AO ERP Design System</title>
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <link rel="stylesheet" href="/static/css/layout.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/tables.css">
+  <link rel="stylesheet" href="/static/css/forms.css">
+</head>
+<body>
+  <main class="container" style="padding: var(--space-lg) 0;">
+    <header class="page-header" style="margin-bottom: var(--space-xl);">
+      <div>
+        <p class="section-title__label" style="font-size: 0.85rem; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: var(--space-xs); color: var(--text-secondary);">Developer reference</p>
+        <h1 style="margin: 0; font-size: clamp(2rem, 3vw, 2.5rem);">AO ERP Design System</h1>
+        <p style="margin: var(--space-sm) 0 0; max-width: 60ch; color: var(--text-secondary);">A live showcase of reusable AO ERP components built from theme.css, layout.css, components.css, tables.css, and forms.css.</p>
+      </div>
+      <div class="action-group">
+        <span class="badge badge-neutral">Design System</span>
+      </div>
+    </header>
+
+    <section class="card" style="margin-bottom: var(--space-xl);">
+      <div class="section-title">
+        <span class="section-title__label">Typography</span>
+        <div class="section-title__divider"></div>
+      </div>
+      <div style="display:grid;gap:var(--space-md);">
+        
+        <div>
+          <h1 style="margin:0; font-size:2rem;">Heading 1</h1>
+          <p style="margin: var(--space-xs) 0 0; color: var(--text-secondary);">Body text example using the global type scale and theme tokens. This paragraph demonstrates default font rendering.</p>
+        </div>
+        <div>
+          <h2 style="margin:0; font-size:1.6rem;">Heading 2</h2>
+          <p style="margin: var(--space-xs) 0 0;"><strong>Bold text</strong> and <em>emphasis</em> are both available.</p>
+        </div>
+        <div>
+          <h3 style="margin:0; font-size:1.35rem;">Heading 3</h3>
+          <p style="margin: var(--space-xs) 0 0; font-size:0.95rem;">Small body copy and captions should use theme-controlled sizing and spacing.</p>
+          <p style="margin: var(--space-xs) 0 0; font-size:0.85rem; color: var(--text-secondary);">Caption text example.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: var(--space-xl);">
+      <div class="section-title">
+        <span class="section-title__label">Buttons</span>
+        <div class="section-title__divider"></div>
+      </div>
+      <div class="action-group" style="flex-wrap:wrap; gap: var(--space-sm);">
+        <button class="btn btn-primary">Primary</button>
+        <button class="btn btn-secondary">Secondary</button>
+        <button class="btn btn-outline">Outline</button>
+        <button class="btn btn-danger">Danger</button>
+        <button class="btn btn-success">Success</button>
+        <button class="btn btn-icon" aria-label="Icon button">★</button>
+        <button class="btn btn-sm btn-primary">Small</button>
+        <button class="btn btn-lg btn-secondary">Large</button>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: var(--space-xl);">
+      <div class="section-title">
+        <span class="section-title__label">Cards</span>
+        <div class="section-title__divider"></div>
+      </div>
+      <div style="display:grid; gap: var(--space-md);">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Card title</div>
+              <div class="card-subtitle">Card subtitle or summary text.</div>
+            </div>
+            <button class="btn btn-outline">Action</button>
+          </div>
+          <div class="card-body">
+            <p style="margin:0; color: var(--text-secondary);">Cards are the primary surface for display panels, summaries, and nested content within AO ERP.</p>
+          </div>
+        </article>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-md);">
+          <article class="card">
+            <div class="card-title">Compact Card</div>
+            <p style="margin: var(--space-xs) 0 0; color: var(--text-secondary);">Use cards to separate functional sections and keep content grouped.</p>
+          </article>
+          <article class="card">
+            <div class="card-title">Bordered Card</div>
+            <p style="margin: var(--space-xs) 0 0; color: var(--text-secondary);">Card styling reuses surface, border, radius, and shadow tokens.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: var(--space-xl);">
+      <div class="section-title">
+        <span class="section-title__label">KPI Cards</span>
+        <div class="section-title__divider"></div>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-md);">
+        <div class="kpi-card">
+          <div class="kpi-icon">↑</div>
+          <div class="kpi-title">Revenue</div>
+          <div class="kpi-value">$82,400</div>
+          <div class="kpi-trend">+12.4% month-over-month</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">✓</div>
+          <div class="kpi-title">Invoices Paid</div>
+          <div class="kpi-value">1,240</div>
+          <div class="kpi-trend">Stable compared to last period</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">⏱</div>
+          <div class="kpi-title">Average Delay</div>
+          <div class="kpi-value">3.2 days</div>
+          <div class="kpi-trend">Improving</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: var(--space-xl);">
+      <div class="section-title">
+        <span class="section-title__label">Badges &amp; Status Pills</span>
+        <div class="section-title__divider"></div>
+      </div>
+      <div style="display:grid; gap: var(--space-md);">
+        <div class="action-group" style="flex-wrap:wrap; gap: var(--space-sm);">
+          <span class="badge badge-primary">Primary</span>
+          <span class="badge badge-success">Success</span>
+          <span class="badge badge-warning">Warning</span>
+          <span class="badge badge-danger">Danger</span>
+          <span class="badge badge-info">Info</span>
+          <span class="badge badge-neutral">Neutral</span>
+        </div>
+        <div class="action-group" style="flex-wrap:wrap; gap: var(--space-sm);">
+          <span class="status-pill status-success">Paid</span>
+          <span class="status-pill status-warning">Pending</span>
+          <span class="status-pill status-danger">Overdue</span>
+          <span class="status-pill status-info">Review</span>
+          <span class="status-pill status-neutral">Draft</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: var(--space-xl);">
+      <div class="section-title">
+        <span class="section-title__label">Alerts</span>
+        <div class="section-title__divider"></div>
+      </div>
+      <div style="display:grid; gap: var(--space-sm);">
+        <div class="alert alert-success">Success alert: payment recorded and account balance updated.</div>
+        <div class="alert alert-warning">Warning alert: financial period is about to close.</div>
+        <div class="alert alert-danger">Danger alert: invoice payment failed.</div>
+        <div class="alert alert-info">Info alert: system maintenance scheduled tonight.</div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: var(--space-xl);">
+      <div class="section-title">
+        <span class="section-title__label">Forms</span>
+        <div class="section-title__divider"></div>
+      </div>
+      <form class="erp-form">
+        <div class="erp-form-row">
+          <div class="erp-form-group">
+            <label class="erp-form-label erp-form-label-required" for="client">Client name</label>
+            <div class="erp-form-input-wrapper">
+              <input id="client" type="text" placeholder="Enter client name">
+              <div class="erp-form-help">Use the registered company name for search accuracy.</div>
+            </div>
+          </div>
+          <div class="erp-form-group">
+            <label class="erp-form-label" for="status">Status</label>
+            <div class="erp-form-input-wrapper">
+              <select id="status">
+                <option>Draft</option>
+                <option selected>Pending</option>
+                <option>Paid</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="erp-form-row">
+          <div class="erp-form-group">
+            <label class="erp-form-label" for="amount">Amount</label>
+            <div class="erp-form-input-wrapper">
+              <input id="amount" type="number" placeholder="0.00">
+              <div class="erp-form-error">Amount must be greater than zero.</div>
+            </div>
+          </div>
+          <div class="erp-form-group">
+            <label class="erp-form-label" for="dueDate">Due date</label>
+            <div class="erp-form-input-wrapper">
+              <input id="dueDate" type="date">
+            </div>
+          </div>
+        </div>
+        <fieldset class="erp-form-fieldset">
+          <legend class="erp-form-legend">Additional details</legend>
+          <div class="erp-form-row">
+            <div class="erp-form-group">
+              <label class="erp-form-label" for="notes">Notes</label>
+              <textarea id="notes" placeholder="Add a note for the accounting team"></textarea>
+            </div>
+          </div>
+          <div class="erp-form-inline" style="gap: var(--space-lg);">
+            <label class="erp-form-inline" style="align-items:center; gap: var(--space-sm);">
+              <input type="checkbox">
+              Auto-apply payment
+            </label>
+            <label class="erp-form-inline" style="align-items:center; gap: var(--space-sm);">
+              <input type="radio" name="invoiceType" checked>
+              Standard
+            </label>
+            <label class="erp-form-inline" style="align-items:center; gap: var(--space-sm);">
+              <input type="radio" name="invoiceType">
+              Recurring
+            </label>
+          </div>
+        </fieldset>
+        <div class="erp-form-row">
+          <div class="erp-form-group erp-form-group--readonly">
+            <label class="erp-form-label" for="readonly">Read-only field</label>
+            <div class="erp-form-input-wrapper">
+              <input id="readonly" type="text" value="Locked value" readonly>
+            </div>
+          </div>
+          <div class="erp-form-group erp-form-group--disabled">
+            <label class="erp-form-label" for="disabled">Disabled field</label>
+            <div class="erp-form-input-wrapper">
+              <input id="disabled" type="text" placeholder="Disabled" disabled>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" style="margin-bottom: var(--space-xl);">
+      <div class="section-title">
+        <span class="section-title__label">Tables</span>
+        <div class="section-title__divider"></div>
+      </div>
+      <div class="erp-table-container" style="margin-top: var(--space-sm);">
+        <table class="erp-table">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Client</th>
+              <th>Due</th>
+              <th class="erp-table-status">Status</th>
+              <th class="erp-table-actions-col">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>INV-1023</td>
+              <td>Acme Corp</td>
+              <td>2026-07-18</td>
+              <td class="erp-table-status"><span class="status-pill status-success">Paid</span></td>
+              <td class="erp-table-actions-col">$4,200</td>
+            </tr>
+            <tr>
+              <td>INV-1024</td>
+              <td>Premier Retail</td>
+              <td>2026-07-27</td>
+              <td class="erp-table-status"><span class="status-pill status-warning">Pending</span></td>
+              <td class="erp-table-actions-col">$7,850</td>
+            </tr>
+            <tr>
+              <td>INV-1025</td>
+              <td>Summit Partners</td>
+              <td>2026-07-30</td>
+              <td class="erp-table-status"><span class="status-pill status-danger">Overdue</span></td>
+              <td class="erp-table-actions-col">$2,120</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: var(--space-xl);">
+      <div class="section-title">
+        <span class="section-title__label">Empty States</span>
+        <div class="section-title__divider"></div>
+      </div>
+      <div class="empty-state" style="padding: var(--space-lg);">
+        <div class="empty-icon">¯\\_(ツ)_/¯</div>
+        <div class="empty-title">No records found</div>
+        <div class="empty-text">When there is no data available, use the empty state component to guide the user.</div>
+        <div class="empty-actions">
+          <button class="btn btn-primary">Add record</button>
+          <button class="btn btn-secondary">View help</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: var(--space-xl);">
+      <div class="section-title">
+        <span class="section-title__label">Skeletons</span>
+        <div class="section-title__divider"></div>
+      </div>
+      <div class="card skeleton-card" style="display:grid; gap: var(--space-md);">
+        <div style="display:flex;align-items:center;gap:var(--space-md);">
+          <div class="skeleton skeleton-avatar"></div>
+          <div style="flex:1; display:grid; gap: var(--space-xs);">
+            <span class="skeleton skeleton-line" style="width:60%;"></span>
+            <span class="skeleton skeleton-line" style="width:40%;"></span>
+          </div>
+        </div>
+        <span class="skeleton skeleton-line" style="width:100%;"></span>
+        <span class="skeleton skeleton-line" style="width:90%;"></span>
+        <span class="skeleton skeleton-line" style="width:80%;"></span>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: var(--space-xl);">
+      <div class="section-title">
+        <span class="section-title__label">Avatars &amp; Chips</span>
+        <div class="section-title__divider"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:var(--space-md);flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:var(--space-sm); flex-wrap:wrap;">
+          <span class="avatar avatar-sm">AM</span>
+          <span class="avatar avatar-md">RK</span>
+          <span class="avatar avatar-lg">JP</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:var(--space-sm); flex-wrap:wrap;">
+          <span class="chip">Accounting</span>
+          <span class="chip">Payables</span>
+          <span class="chip">Recurring</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: var(--space-xl);">
+      <div class="section-title">
+        <span class="section-title__label">Dropdown Menu</span>
+        <div class="section-title__divider"></div>
+      </div>
+      <div style="position: relative; display: inline-block; margin-top: var(--space-sm);">
+        <button class="btn btn-secondary">Actions</button>
+        <div class="dropdown-menu" style="position:absolute; top: calc(100% + var(--space-xs)); left:0;">
+          <div class="dropdown-item">Edit record</div>
+          <div class="dropdown-item">Download report</div>
+          <div class="dropdown-item dropdown-item--danger">Delete item</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: var(--space-xl);">
+      <div class="section-title">
+        <span class="section-title__label">Theme Colors</span>
+        <div class="section-title__divider"></div>
+      </div>
+      <div style="display:grid; gap: var(--space-sm); grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));">
+        <div style="padding: var(--space-sm); border:1px solid var(--border); border-radius: var(--radius-sm); background: var(--primary); color: var(--surface);">Primary</div>
+        <div style="padding: var(--space-sm); border:1px solid var(--border); border-radius: var(--radius-sm); background: var(--success); color: var(--surface);">Success</div>
+        <div style="padding: var(--space-sm); border:1px solid var(--border); border-radius: var(--radius-sm); background: var(--warning); color: var(--surface);">Warning</div>
+        <div style="padding: var(--space-sm); border:1px solid var(--border); border-radius: var(--radius-sm); background: var(--danger); color: var(--surface);">Danger</div>
+        <div style="padding: var(--space-sm); border:1px solid var(--border); border-radius: var(--radius-sm); background: var(--info); color: var(--surface);">Info</div>
+        <div style="padding: var(--space-sm); border:1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text);">Surface</div>
+        <div style="padding: var(--space-sm); border:1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--text);">Background</div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: var(--space-xl);">
+      <div class="section-title">
+        <span class="section-title__label">Spacing Examples</span>
+        <div class="section-title__divider"></div>
+      </div>
+      <div style="display:grid; gap: var(--space-sm); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+        <div style="padding: var(--space-xs); border:1px solid var(--border); border-radius: var(--radius-sm);">Padding XS</div>
+        <div style="padding: var(--space-sm); border:1px solid var(--border); border-radius: var(--radius-sm);">Padding SM</div>
+        <div style="padding: var(--space-md); border:1px solid var(--border); border-radius: var(--radius-sm);">Padding MD</div>
+        <div style="padding: var(--space-lg); border:1px solid var(--border); border-radius: var(--radius-sm);">Padding LG</div>
+        <div style="padding: var(--space-xl); border:1px solid var(--border); border-radius: var(--radius-sm);">Padding XL</div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,114 @@
+/* tables.css — AO ERP Data Grid
+   Single source of truth for ERP tables (visuals only).
+   - Token-driven (theme.css)
+   - Reuses components from components.css (status-pill, empty-state, skeleton)
+   - No buttons, no forms, no layout, no JS
+*/
+
+/* Container to enable horizontal scrolling on small screens */
+.erp-table-container{
+  width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* Table root — prefer markup: <table class="erp-table"> */
+.erp-table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  font-family:inherit;
+  color:var(--text);
+  font-size:var(--font-size-base);
+  min-width:720px; /* permits sensible responsive scroll */
+}
+
+/* Header block (title + subtitle + actions) */
+.erp-table-header{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-md);margin-bottom:var(--space-sm)}
+.erp-table-header .title{font-size:1.1rem;font-weight:var(--fw-medium);color:var(--text)}
+.erp-table-header .subtitle{color:var(--text-secondary);font-size:0.95rem}
+
+/* Toolbar (search, filters, export area) — layout only, not styling inputs/buttons */
+.erp-table-toolbar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);margin:var(--space-sm) 0}
+.erp-table-search{display:flex;align-items:center;gap:var(--space-sm)}
+.erp-table-actions{display:flex;align-items:center;gap:var(--space-sm)}
+
+/* Table head */
+.erp-table thead th{
+  text-align:left;
+  padding:var(--space-sm) var(--space-md);
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  font-weight:var(--fw-medium);
+  color:var(--text-secondary);
+  position:relative;
+}
+
+/* Sticky header for long lists */
+.erp-table thead th{
+  position:sticky;top:0;z-index:var(--z-header);
+}
+.erp-table thead th::after{ /* sortable indicator placeholder */
+  content:'';display:inline-block;margin-left:var(--space-sm);font-size:0.8rem;color:var(--muted)
+}
+.erp-table thead th.is-sortable::after{content:'↕'}
+.erp-table thead th.is-sorted-asc::after{content:'▴'}
+.erp-table thead th.is-sorted-desc::after{content:'▾'}
+
+/* Body rows */
+.erp-table tbody td{
+  padding:var(--space-sm) var(--space-md);
+  border-bottom:1px solid var(--border);
+  vertical-align:middle;
+}
+
+/* Zebra rows (subtle) */
+.erp-table tbody tr:nth-child(even){background:var(--surface-hover)}
+
+/* Hover row highlight */
+.erp-table tbody tr:hover{background:var(--surface-active)}
+
+/* Checkbox column */
+.erp-table-checkbox{width:48px;text-align:center;padding:0}
+.erp-table-checkbox th,.erp-table-checkbox td{padding:0 8px}
+
+/* Status column — recommend combining with .status-pill from components.css */
+.erp-table-status{width:130px;text-align:left}
+
+/* Actions column (menu / action-group) */
+.erp-table-actions-col{width:88px;text-align:right;padding-right:var(--space-md)}
+
+/* Empty table state — reuse empty-state component
+   Example markup: <div class="erp-table-empty empty-state">...</div>
+*/
+.erp-table-empty{padding:var(--space-lg);text-align:center}
+
+/* Loading table — reuse skeleton classes from components.css
+   Example: add class `erp-table-loading` to wrapper and render skeleton rows
+*/
+.erp-table-loading tbody td{background:transparent;border-bottom-color:var(--border)}
+.erp-table-loading .skeleton-line{height:var(--space-sm);display:block}
+
+/* Footer (summary + pagination) */
+.erp-table-footer{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);padding:var(--space-sm) 0}
+.erp-table-pagination{display:flex;align-items:center;gap:var(--space-sm);color:var(--text-secondary)}
+.erp-table-summary{color:var(--text-secondary);font-size:0.95rem}
+
+/* Responsive behavior: allow horizontal scroll, keep header sticky */
+.erp-table-container{max-width:100%}
+
+/* Mobile adjustments: remove min-width constraint via container override when needed */
+@media (max-width:720px){
+  .erp-table{min-width:640px}
+}
+
+/* Accessibility helpers */
+.erp-table th[scope]{text-align:left}
+
+/* Lightweight visual helpers for sortable state (no JS required to show) */
+.erp-table th .sort-indicator{margin-left:var(--space-sm);font-size:0.8rem;color:var(--muted)}
+
+/* Keep tables visual-only. Interactive behaviors (sorting, selection, pagination)
+   are implemented via JavaScript elsewhere; CSS provides visual affordances
+   only and reuses tokens and components.
+*/

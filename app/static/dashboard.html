@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounting Operations ERP Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/dashboard.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="sidebar__overlay" id="sidebarOverlay" hidden></div>
+      <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+        <div class="sidebar__brand">
+          <div class="sidebar__brand-mark" aria-hidden="true">AO</div>
+          <div>
+            <p class="sidebar__eyebrow">Accounting Operations</p>
+            <h1>ERP</h1>
+          </div>
+        </div>
+
+        <nav class="sidebar__nav" aria-label="Primary navigation">
+          <a class="sidebar__link is-active" href="#">
+            <span class="sidebar__icon" aria-hidden="true"><i data-lucide="layout-grid"></i></span>
+            <span>Dashboard</span>
+          </a>
+
+          <div class="sidebar__group">
+            <button class="sidebar__group-toggle" type="button" aria-expanded="true">
+              <span class="sidebar__group-title">Sales</span>
+              <i data-lucide="chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="sidebar__group-body">
+              <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="file-text"></i></span><span>Quotations</span></a>
+              <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="shopping-cart"></i></span><span>Sales Orders</span></a>
+              <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="truck"></i></span><span>Deliveries</span></a>
+              <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="receipt"></i></span><span>Invoices</span></a>
+              <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="rotate-ccw"></i></span><span>Sales Returns</span></a>
+            </div>
+          </div>
+
+          <div class="sidebar__group">
+            <button class="sidebar__group-toggle" type="button" aria-expanded="true">
+              <span class="sidebar__group-title">Purchases</span>
+              <i data-lucide="chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="sidebar__group-body">
+              <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="shopping-bag"></i></span><span>Purchase Bills</span></a>
+              <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="undo-2"></i></span><span>Purchase Returns</span></a>
+            </div>
+          </div>
+
+          <div class="sidebar__group">
+            <button class="sidebar__group-toggle" type="button" aria-expanded="true">
+              <span class="sidebar__group-title">Inventory</span>
+              <i data-lucide="chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="sidebar__group-body">
+              <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="boxes"></i></span><span>Items</span></a>
+              <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="package"></i></span><span>Stock</span></a>
+            </div>
+          </div>
+
+          <div class="sidebar__group">
+            <button class="sidebar__group-toggle" type="button" aria-expanded="true">
+              <span class="sidebar__group-title">Parties</span>
+              <i data-lucide="chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="sidebar__group-body">
+              <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="users"></i></span><span>Customers</span></a>
+              <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="building-2"></i></span><span>Suppliers</span></a>
+            </div>
+          </div>
+
+          <div class="sidebar__group">
+            <button class="sidebar__group-toggle" type="button" aria-expanded="true">
+              <span class="sidebar__group-title">Finance</span>
+              <i data-lucide="chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="sidebar__group-body">
+              <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="wallet"></i></span><span>Payments</span></a>
+              <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="book-open"></i></span><span>Ledger</span></a>
+              <a class="sidebar__link sidebar__link--child" href="#"><span class="sidebar__icon" aria-hidden="true"><i data-lucide="calendar-days"></i></span><span>Financial Period</span></a>
+            </div>
+          </div>
+
+          <a class="sidebar__link" href="#">
+            <span class="sidebar__icon" aria-hidden="true"><i data-lucide="bar-chart-3"></i></span>
+            <span>Reports</span>
+          </a>
+          <a class="sidebar__link" href="#">
+            <span class="sidebar__icon" aria-hidden="true"><i data-lucide="settings"></i></span>
+            <span>Settings</span>
+          </a>
+        </nav>
+
+        <div class="sidebar__footer">
+          <div class="sidebar__footer-card">
+            <p class="sidebar__footer-label">This month</p>
+            <strong>Cash Flow Healthy</strong>
+            <span>+12.8% vs last month</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-panel" id="mainContent">
+      <header class="topbar">
+        <button class="topbar__toggle" id="sidebarToggle" type="button" aria-expanded="false" aria-controls="sidebar">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span class="sr-only">Toggle navigation</span>
+        </button>
+
+        <div class="topbar__content">
+          <nav class="breadcrumb" aria-label="Breadcrumb" id="breadcrumb">
+            <ol>
+              <li><a href="#">Home</a></li>
+              <li><a href="#">Operations</a></li>
+              <li aria-current="page">Dashboard</li>
+            </ol>
+          </nav>
+
+          <div class="topbar__search">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input id="globalSearch" type="search" placeholder="Search invoices, customers, items" aria-label="Global ERP search">
+            <span class="topbar__search-hint">Ctrl + K</span>
+          </div>
+
+          <div class="topbar__actions">
+            <div class="topbar__clock" id="liveClock" aria-live="polite"></div>
+            <div class="topbar__badge" id="financialPeriodBadge">FY 2025-26</div>
+            <button class="topbar__icon-btn" id="notificationBell" type="button" aria-label="Notifications">
+              <i data-lucide="bell"></i>
+              <span class="topbar__icon-dot">3</span>
+            </button>
+            <div class="profile-menu">
+              <button class="profile-menu__trigger" id="profileToggle" type="button" aria-expanded="false" aria-controls="profileDropdown">
+                <span class="profile-menu__avatar" id="profileAvatar">RK</span>
+                <span class="profile-menu__meta">
+                  <strong id="topbarProfileName">Loading user…</strong>
+                  <small id="topbarProfileRole">Account manager</small>
+                </span>
+                <i data-lucide="chevron-down" aria-hidden="true"></i>
+              </button>
+              <div class="profile-menu__dropdown" id="profileDropdown" hidden>
+                <a href="#">Profile</a>
+                <a href="#">Preferences</a>
+                <a href="#">Sign out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="page-header" aria-labelledby="pageTitle">
+        <div>
+          <p class="eyebrow">Executive control center</p>
+          <h2 id="pageTitle">Financial health overview</h2>
+          <p class="page-header__text">Monitor business performance, receivables, purchases, cash flow, and approvals from a single workspace.</p>
+        </div>
+        <div class="page-header__pill">Last synced 5 mins ago</div>
+      </section>
+
+      <section class="hero-card" aria-label="Welcome summary">
+        <div class="hero-card__copy">
+          <p class="eyebrow">Welcome back</p>
+          <h3 id="welcomeUserName">Loading user…</h3>
+          <p class="hero-card__meta" id="welcomeMeta">Loading company and period…</p>
+          <p>Keep track of receivables, purchases, inventory movement, and approvals in one elegant operations hub.</p>
+        </div>
+        <div class="hero-card__metrics">
+          <div>
+            <span>User Name</span>
+            <strong id="welcomeUserValue">Loading user…</strong>
+          </div>
+          <div>
+            <span>Company</span>
+            <strong id="welcomeCompanyName">Your Company</strong>
+          </div>
+          <div>
+            <span>Financial Period</span>
+            <strong id="welcomeFinancialPeriod">Current period</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="widget widget--kpi" aria-labelledby="kpiTitle">
+        <div class="widget__header">
+          <div>
+            <p class="eyebrow">Business snapshot</p>
+            <h3 id="kpiTitle">KPIs</h3>
+          </div>
+        </div>
+        <div class="widget__body widget__body--kpi-grid" id="kpiGrid"></div>
+      </section>
+
+      <section class="content-grid" aria-label="Analytics and notifications">
+        <article class="widget widget--chart">
+          <div class="widget__header">
+            <div>
+              <p class="eyebrow">Performance</p>
+              <h3>Revenue trend</h3>
+            </div>
+            <a href="#" class="text-link">View reports</a>
+          </div>
+          <div class="widget__body">
+            <div class="chart-shell">
+              <canvas id="revenueChart" class="revenue-chart" aria-label="Revenue trend chart"></canvas>
+            </div>
+          </div>
+        </article>
+
+        <article class="widget widget--list">
+          <div class="widget__header">
+            <div>
+              <p class="eyebrow">Notifications</p>
+              <h3>Today’s updates</h3>
+            </div>
+          </div>
+          <div class="widget__body">
+            <ul class="notification-list" id="notificationsList"></ul>
+          </div>
+        </article>
+      </section>
+
+      <section class="content-grid" aria-label="Quick actions and alerts">
+        <article class="widget widget--actions">
+          <div class="widget__header">
+            <div>
+              <p class="eyebrow">Quick actions</p>
+              <h3>Start a task</h3>
+            </div>
+          </div>
+          <div class="widget__body">
+            <div class="action-grid">
+              <a class="action-card" href="#"><span class="action-card__icon" aria-hidden="true"><i data-lucide="receipt"></i></span><span>New Invoice</span></a>
+              <a class="action-card" href="#"><span class="action-card__icon" aria-hidden="true"><i data-lucide="user-plus"></i></span><span>New Customer</span></a>
+              <a class="action-card" href="#"><span class="action-card__icon" aria-hidden="true"><i data-lucide="wallet"></i></span><span>Receive Payment</span></a>
+              <a class="action-card" href="#"><span class="action-card__icon" aria-hidden="true"><i data-lucide="package-plus"></i></span><span>New Item</span></a>
+              <a class="action-card" href="#"><span class="action-card__icon" aria-hidden="true"><i data-lucide="shopping-bag"></i></span><span>Purchase Bill</span></a>
+              <a class="action-card" href="#"><span class="action-card__icon" aria-hidden="true"><i data-lucide="shopping-cart"></i></span><span>Sales Order</span></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="widget widget--list">
+          <div class="widget__header">
+            <div>
+              <p class="eyebrow">Stock alerts</p>
+              <h3>Reorder attention</h3>
+            </div>
+          </div>
+          <div class="widget__body">
+            <ul class="stack-list" id="stockAlertsList"></ul>
+          </div>
+        </article>
+      </section>
+
+      <section class="content-grid content-grid--wide" aria-label="Customers and receivables">
+        <article class="widget widget--list">
+          <div class="widget__header">
+            <div>
+              <p class="eyebrow">Top customers</p>
+              <h3>Key accounts</h3>
+            </div>
+          </div>
+          <div class="widget__body">
+            <ul class="stack-list" id="topCustomersList"></ul>
+          </div>
+        </article>
+
+        <article class="widget widget--list">
+          <div class="widget__header">
+            <div>
+              <p class="eyebrow">Outstanding receivables</p>
+              <h3>Pending collections</h3>
+            </div>
+          </div>
+          <div class="widget__body">
+            <ul class="stack-list" id="receivablesList"></ul>
+          </div>
+        </article>
+      </section>
+
+      <section class="widget widget--table" aria-label="Recent transactions">
+        <div class="widget__header">
+          <div>
+            <p class="eyebrow">Recent transactions</p>
+            <h3>Latest activity</h3>
+          </div>
+          <a href="#" class="text-link">See all</a>
+        </div>
+        <div class="widget__body">
+          <div class="table-shell">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Transaction</th>
+                  <th scope="col">Party</th>
+                  <th scope="col">Amount</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="recentTransactionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/static/dashboard-shell.js" defer></script>
+</body>
+</html>

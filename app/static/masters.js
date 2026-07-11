@@ -759,10 +759,100 @@ function renderOrderList() {
   byId("orderPagerInfo").textContent = `Page ${state.orderPage} / ${totalPages}`;
 }
 
+function formatInvoiceNumber(id) {
+  return `#${id.toString().padStart(3, "0")}`;
+}
+
+function renderInvoiceDetail(row) {
+  if (!row) {
+    return `<div class="empty-state">Invoice not found.</div>`;
+  }
+  const party = state.parties.find((p) => p.id === row.party_id) || { name: `Party ${row.party_id}` };
+  const lines = (row.lines || []).map((line, idx) => {
+    const item = state.items.find((i) => i.id === line.item_id);
+    const itemLabel = item ? `${item.sku} - ${item.name}` : `Item ${line.item_id}`;
+    return `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${itemLabel}</td>
+        <td>${line.qty}</td>
+        <td>${formatMoney(line.unit_price)}</td>
+        <td>${line.tax_rate?.toFixed ? line.tax_rate.toFixed(2) : line.tax_rate}</td>
+        <td>${formatMoney(line.line_total)}</td>
+      </tr>`;
+  }).join("");
+
+  const subtotal = formatMoney(row.subtotal ?? row.grand_total ?? 0);
+  const taxTotal = formatMoney(row.tax_total ?? 0);
+  const grandTotal = formatMoney(row.grand_total ?? 0);
+
+  return `
+    <div class="invoice-preview">
+      <div class="invoice-preview__top">
+        <div>
+          <div class="invoice-brand__label">Tax Invoice</div>
+          <div class="invoice-brand__company">Victor Engineering Works</div>
+          <div class="invoice-brand__address">Andhra Pradesh<br>GSTIN: 1234 5678 9012<br>Mobile: +91 99999 88888</div>
+        </div>
+        <div class="invoice-meta">
+          <div><span>Invoice No.</span><strong>${formatInvoiceNumber(row.id)}</strong></div>
+          <div><span>Invoice Date</span><strong>${row.invoice_date}</strong></div>
+          <div><span>Due Date</span><strong>${row.due_date}</strong></div>
+          <div><span>Status</span><strong>${row.status}</strong></div>
+        </div>
+      </div>
+
+      <div class="invoice-address-grid">
+        <div class="invoice-address-block">
+          <div class="invoice-address-title">Bill To</div>
+          <div class="invoice-address-value"><strong>${party.name}</strong><br>Address details not available in preview.</div>
+        </div>
+        <div class="invoice-address-block">
+          <div class="invoice-address-title">Ship To</div>
+          <div class="invoice-address-value"><strong>${party.name}</strong><br>Same as bill to</div>
+        </div>
+      </div>
+
+      <div class="invoice-lines-table">
+        <table>
+          <thead>
+            <tr>
+              <th>S. No.</th>
+              <th>Items</th>
+              <th>Qty</th>
+              <th>Rate</th>
+              <th>Tax</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${lines || `<tr><td colspan="6" style="text-align:center;color:#5e738d">No lines available for this invoice.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="invoice-summary-grid">
+        <div class="invoice-summary-row"><span>Subtotal</span><strong>${subtotal}</strong></div>
+        <div class="invoice-summary-row"><span>Tax Total</span><strong>${taxTotal}</strong></div>
+        <div class="invoice-summary-row invoice-summary-row--total"><span>Grand Total</span><strong>${grandTotal}</strong></div>
+      </div>
+
+      <div class="invoice-footer">
+        <div class="invoice-footer-note">
+          Amount in words is not available in preview.<br>
+          Bank details, terms and conditions, and authorized signature will appear on the final invoice.
+        </div>
+        <div class="invoice-footer-signature">
+          Authorized Signature<br>Victor Engineering Works
+        </div>
+      </div>
+    </div>`;
+}
+
 function showInvoiceDetail(id) {
   state.selectedInvoiceId = id;
   const row = state.invoices.find((x) => x.id === id);
-  byId("invoiceDetail").textContent = row ? JSON.stringify(row, null, 2) : "Invoice not found.";
+  byId("invoiceDetail").innerHTML = renderInvoiceDetail(row);
 }
 
 function showOrderDetail(id) {
@@ -1108,6 +1198,17 @@ function printDetail(title, content) {
   win.print();
 }
 
+function printHtmlDetail(title, htmlContent) {
+  const win = window.open("", "_blank", "width=800,height=900");
+  if (!win) {
+    throw new Error("Popup blocked by browser");
+  }
+  win.document.write(`<!doctype html><html><head><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#192a3a;}h1,h2{margin:0 0 1rem;} .invoice-preview{max-width:800px;margin:0 auto;background:#fff;border:1px solid #d6dce8;border-radius:20px;padding:1.2rem;} .invoice-preview__top, .invoice-address-grid, .invoice-summary-grid, .invoice-footer{display:grid;gap:0.8rem;} .invoice-preview__top{grid-template-columns:1fr minmax(220px,320px);} .invoice-brand__label{font-size:0.78rem;text-transform:uppercase;color:#0f6fff;letter-spacing:0.14em;margin-bottom:0.35rem;font-weight:800;} .invoice-brand__company{font-size:1.3rem;font-weight:800;} .invoice-brand__address{color:#556477;line-height:1.6;} .invoice-meta{background:#f8fbff;border:1px solid #e5ecf7;border-radius:16px;padding:0.95rem;display:grid;gap:0.65rem;} .invoice-meta div{display:flex;justify-content:space-between;color:#4f5f6b;font-size:0.88rem;} .invoice-meta strong{font-weight:700;color:#192a3a;} .invoice-address-grid{grid-template-columns:1fr 1fr;margin-bottom:1rem;} .invoice-address-block{background:#f7faff;border:1px solid #e6eef9;border-radius:16px;padding:0.95rem;} .invoice-address-title{font-size:0.82rem;color:#556477;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.45rem;} .invoice-address-value{line-height:1.6;color:#192a3a;} .invoice-lines-table table{width:100%;border-collapse:collapse;} .invoice-lines-table th,.invoice-lines-table td{padding:0.75rem 0.85rem;border:1px solid #e7eff8;font-size:0.92rem;} .invoice-lines-table th{background:#f8fbff;color:#192a3a;font-weight:700;} .invoice-summary-grid{grid-template-columns:1fr minmax(180px,260px);gap:0.75rem;margin-top:1rem;} .invoice-summary-row{display:flex;justify-content:space-between;padding:0.85rem 1rem;background:#f8fbff;border:1px solid #e5ecf7;border-radius:14px;color:#192a3a;} .invoice-summary-row--total{background:#fff;border-color:#cbd6e6;font-weight:700;} .invoice-footer{grid-template-columns:1fr minmax(180px,260px);gap:1rem;margin-top:1rem;} .invoice-footer-note{font-size:0.9rem;color:#556477;line-height:1.6;} .invoice-footer-signature{display:flex;flex-direction:column;justify-content:flex-end;gap:0.35rem;font-weight:700;text-align:right;color:#192a3a;}</style></head><body><h1>${title}</h1>${htmlContent}</body></html>`);
+  win.document.close();
+  win.focus();
+  win.print();
+}
+
 function bind() {
   byId("logoutBtn").addEventListener("click", logout);
   byId("moduleSelect").addEventListener("change", () => {
@@ -1186,7 +1287,7 @@ function bind() {
     renderOrderList();
   });
 
-  byId("printInvoiceDetailBtn").addEventListener("click", () => printDetail("Invoice Detail", byId("invoiceDetail").textContent || "No detail selected."));
+  byId("printInvoiceDetailBtn").addEventListener("click", () => printHtmlDetail("Invoice Detail", byId("invoiceDetail").innerHTML || "<div>No detail selected.</div>"));
   byId("printOrderDetailBtn").addEventListener("click", () => printDetail("Sales Order Detail", byId("orderDetail").textContent || "No detail selected."));
   byId("updateInvoiceBtn").addEventListener("click", () => execute(updateInvoiceAction, "Invoice updated."));
   byId("updateOrderBtn").addEventListener("click", () => execute(updateOrderAction, "Sales order updated."));

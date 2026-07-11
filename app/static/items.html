@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Item Master — Rafiya ERP</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/customers.css">
+  <link rel="stylesheet" href="/static/items.css">
+  <script src="https://unpkg.com/lucide/dist/lucide.min.js"></script>
+</head>
+<body class="erp-shell">
+  <!-- Sidebar + Topbar are shared by the shell. Only page-specific content below -->
+  <main class="page-wrapper">
+    <div class="page-header">
+      <div class="page-title">Item Master</div>
+      <div class="page-actions">
+        <button class="btn btn-ghost" id="importBtn"><i data-lucide="upload"></i> Import</button>
+        <button class="btn btn-ghost" id="exportBtn"><i data-lucide="download"></i> Export</button>
+        <button class="btn btn-primary" id="newItemBtn"><i data-lucide="plus"></i> New Item</button>
+      </div>
+    </div>
+
+    <section class="inventory-dashboard">
+      <div class="kpis">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Items</div>
+          <div class="kpi-value" id="kpiTotalItems">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Inventory Value</div>
+          <div class="kpi-value" id="kpiInventoryValue">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Low Stock</div>
+          <div class="kpi-value" id="kpiLowStock">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Out of Stock</div>
+          <div class="kpi-value" id="kpiOutOfStock">—</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="toolbar-left">
+        <input type="search" id="searchInput" placeholder="Search items, SKU, HSN, barcode" />
+        <button class="btn btn-ghost" id="filterBtn"><i data-lucide="sliders"></i> Filters</button>
+      </div>
+      <div class="toolbar-right">
+        <div class="bulk-actions" id="bulkActions" hidden>
+          <span id="bulkCount">0</span> selected
+          <button class="btn btn-sm" id="bulkExport">Export</button>
+          <button class="btn btn-danger btn-sm" id="bulkDelete">Delete</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-section">
+      <div class="table-wrap">
+        <table class="data-grid" id="itemsTable">
+          <thead class="sticky">
+            <tr>
+              <th><input type="checkbox" id="selectAll" /></th>
+              <th>Image</th>
+              <th data-sort="name">Item Name <span class="sort-indicator"></span></th>
+              <th data-sort="sku">SKU <span class="sort-indicator"></span></th>
+              <th data-sort="barcode">Barcode <span class="sort-indicator"></span></th>
+              <th data-sort="hsn">HSN <span class="sort-indicator"></span></th>
+              <th data-sort="category">Category <span class="sort-indicator"></span></th>
+              <th data-sort="available_stock">Available <span class="sort-indicator"></span></th>
+              <th data-sort="reserved_stock">Reserved <span class="sort-indicator"></span></th>
+              <th>Unit</th>
+              <th data-sort="purchase_price">Purchase Price <span class="sort-indicator"></span></th>
+              <th data-sort="sales_price">Sales Price <span class="sort-indicator"></span></th>
+              <th data-sort="gst">GST <span class="sort-indicator"></span></th>
+              <th data-sort="status">Status <span class="sort-indicator"></span></th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="itemsTbody">
+            <!-- Rows populated by items.js -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar">
+        <div class="page-info" id="pageInfo">1-25 of 0</div>
+        <div class="page-controls">
+          <button class="btn btn-ghost" id="prevPage">Prev</button>
+          <button class="btn btn-ghost" id="nextPage">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right side drawer -->
+    <aside class="drawer" id="itemDrawer" aria-hidden="true">
+      <div class="drawer-header">
+        <div class="drawer-title" id="drawerItemName">Item</div>
+        <div class="drawer-actions">
+          <button class="btn btn-ghost" id="drawerEdit"><i data-lucide="edit-2"></i> Edit</button>
+          <button class="btn btn-ghost" id="drawerDuplicate"><i data-lucide="copy"></i> Duplicate</button>
+          <button class="btn btn-ghost" id="drawerBarcode"><i data-lucide="barcode"></i> Print Barcode</button>
+        </div>
+      </div>
+      <div class="drawer-body">
+        <div class="drawer-left">
+          <div class="item-card">
+            <div class="item-image" id="drawerItemImage"><img src="/static/img/placeholder-item.png" alt="item image"></div>
+            <div class="item-meta">
+              <div class="meta-row"><strong>SKU:</strong> <span id="drawerSKU">—</span></div>
+              <div class="meta-row"><strong>Barcode:</strong> <span id="drawerBarcodeVal">—</span></div>
+              <div class="meta-row"><strong>HSN:</strong> <span id="drawerHSN">—</span></div>
+              <div class="meta-row"><strong>GST:</strong> <span id="drawerGST">—</span></div>
+              <div class="meta-row"><strong>Purchase Price:</strong> <span id="drawerPurchasePrice">—</span></div>
+              <div class="meta-row"><strong>Sales Price:</strong> <span id="drawerSalesPrice">—</span></div>
+            </div>
+          </div>
+
+          <div class="drawer-tabs">
+            <nav class="tabs" role="tablist">
+              <button class="tab-btn active" data-tab="overview">Overview</button>
+              <button class="tab-btn" data-tab="stock">Stock</button>
+              <button class="tab-btn" data-tab="pricing">Pricing</button>
+              <button class="tab-btn" data-tab="purchase">Purchase History</button>
+              <button class="tab-btn" data-tab="sales">Sales History</button>
+              <button class="tab-btn" data-tab="movement">Stock Movement</button>
+              <button class="tab-btn" data-tab="notes">Notes</button>
+            </nav>
+
+            <div class="tab-panels">
+              <section class="tab-panel active" data-panel="overview">
+                <h4>Overview</h4>
+                <div id="overviewContent">Loading…</div>
+              </section>
+
+              <section class="tab-panel" data-panel="stock">
+                <h4>Stock</h4>
+                <div id="stockContent">Loading…</div>
+              </section>
+
+              <section class="tab-panel" data-panel="pricing">
+                <h4>Pricing</h4>
+                <div id="pricingContent">Loading…</div>
+              </section>
+
+              <section class="tab-panel" data-panel="purchase">
+                <h4>Purchase History</h4>
+                <div id="purchaseContent">Loading…</div>
+              </section>
+
+              <section class="tab-panel" data-panel="sales">
+                <h4>Sales History</h4>
+                <div id="salesContent">Loading…</div>
+              </section>
+
+              <section class="tab-panel" data-panel="movement">
+                <h4>Stock Movement</h4>
+                <div id="movementContent">Loading…</div>
+              </section>
+
+              <section class="tab-panel" data-panel="notes">
+                <h4>Notes</h4>
+                <div id="notesContent">—</div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <div class="drawer-right">
+          <div class="summary-sticky">
+            <div class="summary-row"><strong>Warehouse:</strong> <span id="drawerWarehouse">Main</span></div>
+            <div class="summary-row"><strong>Available:</strong> <span id="drawerAvailable">0</span></div>
+            <div class="summary-row"><strong>Reserved:</strong> <span id="drawerReserved">0</span></div>
+            <div class="summary-row"><strong>Reorder Level:</strong> <span id="drawerReorder">0</span></div>
+            <div class="summary-row"><strong>Max Stock:</strong> <span id="drawerMaxStock">0</span></div>
+
+            <div class="drawer-buttons">
+              <button class="btn btn-primary" id="btnCreatePurchase">Create Purchase</button>
+              <button class="btn btn-secondary" id="btnCreateSales">Create Sales Order</button>
+              <button class="btn btn-ghost" id="btnAdjustStock">Adjust Stock</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="drawer-close" id="drawerClose">×</button>
+    </aside>
+
+    <!-- Add Item Modal -->
+    <div class="modal" id="addItemModal" aria-hidden="true">
+      <div class="modal-panel">
+        <header class="modal-header">
+          <h3>Create Item</h3>
+          <button class="modal-close" id="modalClose">×</button>
+        </header>
+        <form id="itemForm">
+          <section class="form-section">
+            <h4>Basic Information</h4>
+            <label>Item Name<input name="name" required></label>
+            <label>SKU<input name="sku"></label>
+            <label>Barcode<input name="barcode"></label>
+            <label>Category<select name="category"><option value="">—</option></select></label>
+          </section>
+
+          <section class="form-section">
+            <h4>Pricing</h4>
+            <label>Purchase Price<input name="purchase_price" type="number" step="0.01"></label>
+            <label>Sales Price<input name="sales_price" type="number" step="0.01"></label>
+            <label>Unit<input name="unit"></label>
+            <label>GST<select name="gst"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option></select></label>
+          </section>
+
+          <section class="form-section">
+            <h4>Inventory</h4>
+            <label>Reorder Level<input name="reorder_level" type="number"></label>
+            <label>Min Stock<input name="min_stock" type="number"></label>
+            <label>Max Stock<input name="max_stock" type="number"></label>
+          </section>
+
+          <section class="form-section">
+            <h4>Tax & Barcode</h4>
+            <label>HSN<input name="hsn"></label>
+            <label>Barcode Type<select name="barcode_type"><option>EAN13</option><option>CODE128</option></select></label>
+          </section>
+
+          <section class="form-section">
+            <h4>Images & Notes</h4>
+            <label>Image URL<input name="image_url" placeholder="https://..."></label>
+            <label>Notes<textarea name="notes"></textarea></label>
+          </section>
+
+          <footer class="modal-footer">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-ghost" id="modalCancel">Cancel</button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/static/items.js" defer></script>
+  <script>lucide.replace()</script>
+</body>
+</html>

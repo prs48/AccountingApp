@@ -15,7 +15,7 @@
     <header class="hero">
       <p class="kicker">Accounting Operations</p>
       <h1>Sprint 2 Workspace</h1>
-      <p class="sub">Select module and action to open Party, Item, Invoice, and Sales Order views.</p>
+      <p class="sub">Navigate master data and transactional workflows from a clearer, more guided workspace.</p>
       <div class="top-nav">
         <a class="btn nav" href="/dashboard">Reports</a>
         <a class="btn nav alt" href="/masters">Workspace</a>
@@ -185,7 +185,9 @@
           <h3>Invoice Detail</h3>
           <button class="btn alt" id="printInvoiceDetailBtn">Print Detail</button>
         </div>
-        <pre id="invoiceDetail">Select an invoice row to view details.</pre>
+        <div id="invoiceDetail" class="invoice-detail">
+          <div class="empty-state">Select an invoice row to view details.</div>
+        </div>
       </div>
     </section>
 

@@ -1,0 +1,60 @@
+/* Items module styles — follows existing ERP design tokens in styles.css */
+:root {
+  --kpi-bg: #fff;
+  --muted: #6b7280;
+}
+
+.page-header { display:flex; align-items:center; justify-content:space-between; padding:1rem 0; }
+.page-title { font-size:1.25rem; font-weight:600; }
+.page-actions button { margin-left:.5rem; }
+
+.inventory-dashboard .kpis { display:flex; gap:1rem; margin-bottom:1rem; }
+.kpi-card { flex:1; background:var(--kpi-bg); padding:1rem; border-radius:8px; box-shadow:var(--card-shadow); }
+.kpi-label { color:var(--muted); font-size:.9rem }
+.kpi-value { font-size:1.5rem; font-weight:700 }
+
+.toolbar { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin:1rem 0; }
+.toolbar-left { display:flex; gap:.5rem; align-items:center; }
+#searchInput { padding:.5rem .75rem; border-radius:6px; border:1px solid #e5e7eb; min-width:360px }
+#filterBtn { display:flex; align-items:center }
+
+.table-wrap { overflow:auto; border:1px solid #e6e7eb; border-radius:8px; background:#fff }
+.data-grid { width:100%; border-collapse:collapse; min-width:1200px }
+.data-grid thead.sticky { position:sticky; top:0; background:#fff; z-index:3; box-shadow:0 2px 6px rgba(0,0,0,.04) }
+.data-grid th, .data-grid td { padding:.75rem .5rem; border-bottom:1px solid #f3f4f6; text-align:left; }
+.data-grid th { font-weight:600; font-size:.875rem }
+.data-grid tbody tr:hover { background:#fbfbfc; cursor:pointer }
+.data-grid img.item-thumb { width:42px; height:42px; object-fit:cover; border-radius:6px }
+.status-badge { padding:.25rem .5rem; border-radius:999px; font-size:.75rem }
+.status-active { background:#e6fffa; color:#065f46 }
+.status-inactive { background:#fff1f2; color:#7f1d1d }
+
+.pagination-bar { display:flex; justify-content:space-between; align-items:center; padding:.75rem 0 }
+.page-controls button { margin-left:.5rem }
+
+.drawer { position:fixed; right:-520px; top:0; bottom:0; width:520px; background:#fff; box-shadow:-6px 0 24px rgba(16,24,40,.08); transition:right .28s ease; z-index:60; overflow:auto }
+.drawer[aria-hidden="false"] { right:0 }
+.drawer-header { display:flex; justify-content:space-between; align-items:center; padding:1rem; border-bottom:1px solid #f3f4f6 }
+.drawer-body { display:flex; gap:1rem; padding:1rem }
+.drawer-left { flex:1 }
+.drawer-right { width:220px }
+.item-card { display:flex; gap:1rem; align-items:center }
+.item-image img { width:96px; height:96px; object-fit:cover; border-radius:8px }
+.tab-btn { display:inline-block; padding:.5rem .75rem; border-radius:6px; background:transparent; border:1px solid transparent; margin-right:.5rem }
+.tab-btn.active { background:#f8fafc; border-color:#e6eef8 }
+.tab-panel { display:none; padding:.5rem 0 }
+.tab-panel.active { display:block }
+.summary-sticky { position:sticky; top:1rem; background:#fff; padding:1rem; border-radius:8px; border:1px solid #f3f4f6 }
+.drawer-buttons { display:flex; flex-direction:column; gap:.5rem; margin-top:1rem }
+
+.modal { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(15,23,42,.5); opacity:0; pointer-events:none; transition:opacity .15s linear }
+.modal[aria-hidden="false"] { opacity:1; pointer-events:auto }
+.modal-panel { background:#fff; width:900px; max-width:95%; border-radius:8px; overflow:auto; max-height:90vh }
+.modal-header { display:flex; justify-content:space-between; align-items:center; padding:1rem; border-bottom:1px solid #f3f4f6 }
+.form-section { padding:1rem; border-bottom:1px solid #fafafa }
+.form-section h4 { margin:0 0 .5rem 0 }
+.form-section label { display:block; margin-bottom:.5rem }
+.form-section input, .form-section select, .form-section textarea { width:100%; padding:.5rem; border:1px solid #e6e7eb; border-radius:6px }
+.modal-footer { display:flex; gap:.5rem; padding:1rem; justify-content:flex-end }
+
+@media (max-width:900px){ .inventory-dashboard .kpis { flex-direction:column } #searchInput{min-width:unset;width:100%} .drawer{width:100%} }

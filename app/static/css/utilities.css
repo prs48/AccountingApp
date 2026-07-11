@@ -1,0 +1,22 @@
+/* utilities.css — spacing, flex, text, visibility, sizing, borders */
+.u-mt-1{margin-top:var(--space-xs)}
+.u-mt-2{margin-top:var(--space-sm)}
+.u-mt-3{margin-top:var(--space-md)}
+.u-mt-4{margin-top:var(--space-lg)}
+.u-mb-1{margin-bottom:var(--space-xs)}
+.u-mb-2{margin-bottom:var(--space-sm)}
+.u-mb-3{margin-bottom:var(--space-md)}
+.u-p-1{padding:var(--space-sm)}
+.u-p-2{padding:var(--space-md)}
+.d-flex{display:flex}
+.d-grid{display:grid}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+.text-muted{color:var(--muted)}
+.text-center{text-align:center}
+.w-100{width:100%}
+.h-100{height:100%}
+.hidden{display:none !important}
+.visible{display:block !important}
+.rounded{border-radius:var(--radius-md)}
+.border{border:1px solid #eef2f6}

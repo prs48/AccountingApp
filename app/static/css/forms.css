@@ -1,0 +1,140 @@
+/* forms.css — AO ERP form styles
+   Only ERP form primitives: form, section, row, group, label, help text,
+   error text, readonly/disabled states, inline forms, fieldset and legend.
+   Uses theme tokens only and avoids buttons, tables, layout, and animations.
+*/
+
+.erp-form{
+  width:100%;
+  color:var(--text);
+  font-family:var(--font-family);
+  font-size:var(--font-size-base);
+}
+
+.erp-form-section{
+  margin-bottom:var(--space-xl);
+}
+
+.erp-form-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--space-md);
+  margin-bottom:var(--space-lg);
+}
+
+.erp-form-inline{
+  display:inline-flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:var(--space-sm);
+}
+
+.erp-form-group{
+  width:100%;
+  margin-bottom:var(--space-lg);
+}
+
+.erp-form-label{
+  display:block;
+  margin-bottom:var(--space-xs);
+  font-size:0.95rem;
+  font-weight:var(--fw-medium);
+  color:var(--text-secondary);
+}
+
+.erp-form-label-required::after{
+  content:' *';
+  color:var(--danger-dark);
+}
+
+.erp-form-input-wrapper{
+  display:flex;
+  flex-direction:column;
+  gap:var(--space-xs);
+}
+
+.erp-form-help{
+  color:var(--text-secondary);
+  font-size:0.9rem;
+  line-height:1.4;
+}
+
+.erp-form-error{
+  color:var(--danger-dark);
+  font-size:0.85rem;
+  margin-top:calc(var(--space-xs) / 2);
+}
+
+.erp-form fieldset.erp-form-fieldset{
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  padding:var(--space-md);
+  margin:0 0 var(--space-lg);
+  background:var(--surface);
+}
+
+.erp-form-legend{
+  display:block;
+  margin-bottom:var(--space-sm);
+  font-size:0.95rem;
+  font-weight:var(--fw-medium);
+  color:var(--text);
+}
+
+.erp-form input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]),
+.erp-form textarea,
+.erp-form select{
+  width:100%;
+  min-height:var(--space-xl);
+  padding:var(--space-sm) var(--space-md);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+  color:var(--text);
+  font:inherit;
+  box-sizing:border-box;
+}
+
+.erp-form textarea{
+  min-height:120px;
+  resize:vertical;
+}
+
+.erp-form input:focus,
+.erp-form textarea:focus,
+.erp-form select:focus{
+  outline:none;
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(37,99,235,0.12);
+}
+
+.erp-form input[readonly],
+.erp-form textarea[readonly],
+.erp-form select[readonly],
+.erp-form-control--readonly{
+  background:var(--surface-hover);
+  color:var(--text-secondary);
+}
+
+.erp-form input:disabled,
+.erp-form textarea:disabled,
+.erp-form select:disabled,
+.erp-form-control--disabled,
+.erp-form-group--disabled .erp-form-input-wrapper > *{
+  background:var(--surface-hover);
+  color:var(--text-secondary);
+  cursor:not-allowed;
+}
+
+.erp-form-group--readonly .erp-form-input-wrapper > *{
+  background:var(--surface-hover);
+  color:var(--text-secondary);
+}
+
+.erp-form .erp-form-row > .erp-form-group{
+  flex:1 1 280px;
+}
+
+.erp-form-fieldset + .erp-form-fieldset{
+  margin-top:var(--space-lg);
+}
