@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/dashboard.css">
+{% endblock %}
+
+{% block content %}
+      <section class="page-header" aria-labelledby="pageTitle">
+        <div>
+          <p class="eyebrow">Executive control center</p>
+          <h2 id="pageTitle">Financial health overview</h2>
+          <p class="page-header__text">Monitor business performance, receivables, purchases, cash flow, and approvals from a single workspace.</p>
+        </div>
+        <div class="page-header__pill">Last synced 5 mins ago</div>
+      </section>
+
+      <section class="hero-card" aria-label="Welcome summary">
+        <div class="hero-card__copy">
+          <p class="eyebrow">Welcome back</p>
+          <h3 id="welcomeUserName">Loading user…</h3>
+          <p class="hero-card__meta" id="welcomeMeta">Loading company and period…</p>
+          <p>Keep track of receivables, purchases, inventory movement, and approvals in one elegant operations hub.</p>
+        </div>
+        <div class="hero-card__metrics">
+          <div>
+            <span>User Name</span>
+            <strong id="welcomeUserValue">Loading user…</strong>
+          </div>
+          <div>
+            <span>Company</span>
+            <strong id="welcomeCompanyName">Your Company</strong>
+          </div>
+          <div>
+            <span>Financial Period</span>
+            <strong id="welcomeFinancialPeriod">Current period</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="widget widget--kpi" aria-labelledby="kpiTitle">
+        <div class="widget__header">
+          <div>
+            <p class="eyebrow">Business snapshot</p>
+            <h3 id="kpiTitle">KPIs</h3>
+          </div>
+        </div>
+        <div class="widget__body widget__body--kpi-grid" id="kpiGrid"></div>
+      </section>
+
+      <section class="content-grid" aria-label="Analytics and notifications">
+        <article class="widget widget--chart">
+          <div class="widget__header">
+            <div>
+              <p class="eyebrow">Performance</p>
+              <h3>Revenue trend</h3>
+            </div>
+            <a href="#" class="text-link">View reports</a>
+          </div>
+          <div class="widget__body">
+            <div class="chart-shell">
+              <canvas id="revenueChart" class="revenue-chart" aria-label="Revenue trend chart"></canvas>
+            </div>
+          </div>
+        </article>
+
+        <article class="widget widget--list">
+          <div class="widget__header">
+            <div>
+              <p class="eyebrow">Notifications</p>
+              <h3>Today’s updates</h3>
+            </div>
+          </div>
+          <div class="widget__body">
+            <ul class="notification-list" id="notificationsList"></ul>
+          </div>
+        </article>
+      </section>
+
+      <section class="content-grid" aria-label="Quick actions and alerts">
+        <article class="widget widget--actions">
+          <div class="widget__header">
+            <div>
+              <p class="eyebrow">Quick actions</p>
+              <h3>Start a task</h3>
+            </div>
+          </div>
+          <div class="widget__body">
+            <div class="action-grid">
+              <a class="action-card" href="#"><span class="action-card__icon" aria-hidden="true"><i data-lucide="receipt"></i></span><span>New Invoice</span></a>
+              <a class="action-card" href="#"><span class="action-card__icon" aria-hidden="true"><i data-lucide="user-plus"></i></span><span>New Customer</span></a>
+              <a class="action-card" href="#"><span class="action-card__icon" aria-hidden="true"><i data-lucide="wallet"></i></span><span>Receive Payment</span></a>
+              <a class="action-card" href="#"><span class="action-card__icon" aria-hidden="true"><i data-lucide="package-plus"></i></span><span>New Item</span></a>
+              <a class="action-card" href="#"><span class="action-card__icon" aria-hidden="true"><i data-lucide="shopping-bag"></i></span><span>Purchase Bill</span></a>
+              <a class="action-card" href="#"><span class="action-card__icon" aria-hidden="true"><i data-lucide="shopping-cart"></i></span><span>Sales Order</span></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="widget widget--list">
+          <div class="widget__header">
+            <div>
+              <p class="eyebrow">Stock alerts</p>
+              <h3>Reorder attention</h3>
+            </div>
+          </div>
+          <div class="widget__body">
+            <ul class="stack-list" id="stockAlertsList"></ul>
+          </div>
+        </article>
+      </section>
+
+      <section class="content-grid content-grid--wide" aria-label="Customers and receivables">
+        <article class="widget widget--list">
+          <div class="widget__header">
+            <div>
+              <p class="eyebrow">Top customers</p>
+              <h3>Key accounts</h3>
+            </div>
+          </div>
+          <div class="widget__body">
+            <ul class="stack-list" id="topCustomersList"></ul>
+          </div>
+        </article>
+
+        <article class="widget widget--list">
+          <div class="widget__header">
+            <div>
+              <p class="eyebrow">Outstanding receivables</p>
+              <h3>Pending collections</h3>
+            </div>
+          </div>
+          <div class="widget__body">
+            <ul class="stack-list" id="receivablesList"></ul>
+          </div>
+        </article>
+      </section>
+
+      <section class="widget widget--table" aria-label="Recent transactions">
+        <div class="widget__header">
+          <div>
+            <p class="eyebrow">Recent transactions</p>
+            <h3>Latest activity</h3>
+          </div>
+          <a href="#" class="text-link">See all</a>
+        </div>
+        <div class="widget__body">
+          <div class="table-shell">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Transaction</th>
+                  <th scope="col">Party</th>
+                  <th scope="col">Amount</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="recentTransactionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="/static/js/dashboard-shell.js" defer></script>
+{% endblock %}
+  

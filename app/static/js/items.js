@@ -1,6 +1,6 @@
 // Items module JS — uses existing FastAPI endpoints
 (() => {
-  const ENDPOINT = '/items';
+  const ENDPOINT = '/api/items';
   const PAGE_SIZE = 25;
 
   let state = {
@@ -11,6 +11,9 @@
     q: '',
     selected: new Set(),
   };
+
+  let editingItemId = null;
+  let currentItem = null;
 
   const els = {
     kpiTotalItems: document.getElementById('kpiTotalItems'),
@@ -66,21 +69,23 @@
       <td>${escapeHtml(item.barcode||'')}</td>
       <td>${escapeHtml(item.hsn||'')}</td>
       <td>${escapeHtml(item.category||'')}</td>
-      <td>${Number(item.available_stock||0).toFixed(2)}</td>
+      <td>${Number(item.stock_qty||0).toFixed(2)}</td>
       <td>${Number(item.reserved_stock||0).toFixed(2)}</td>
-      <td>${escapeHtml(item.unit||'')}</td>
+      <td>${escapeHtml(item.uom||'')}</td>
       <td>${formatCurrency(item.purchase_price)}</td>
       <td>${formatCurrency(item.sales_price)}</td>
-      <td>${escapeHtml((item.gst||0)+'%')}</td>
+      <td>${escapeHtml((item.tax_rate||0)+'%')}</td>
       <td><span class="status-badge ${item.status==='active'?'status-active':'status-inactive'}">${escapeHtml(item.status||'inactive')}</span></td>
       <td>
         <button class="btn btn-sm btn-ghost row-open">Open</button>
         <button class="btn btn-sm btn-ghost row-edit">Edit</button>
+        <button class="btn btn-sm btn-danger row-delete">Delete</button>
       </td>
     `;
 
     tr.querySelectorAll('.row-open').forEach(btn=>btn.addEventListener('click',(e)=>openDrawer(item.id)));
     tr.querySelectorAll('.row-edit').forEach(btn=>btn.addEventListener('click',(e)=>openEditModal(item)));
+   tr.querySelectorAll('.row-delete').forEach(btn =>btn.addEventListener('click', () => deleteItem(item.id)));
     tr.addEventListener('click',(e)=>{ if(e.target.type!=='checkbox' && !e.target.classList.contains('btn')) openDrawer(item.id); });
     const checkbox = tr.querySelector('.row-select');
     checkbox.addEventListener('change', onRowSelect);
@@ -118,20 +123,22 @@
 
   // Drawer
   async function openDrawer(id){
+
     try{
       const item = await fetchJSON(ENDPOINT+'/'+id);
+      currentItem = item;
       document.getElementById('drawerItemName').textContent = item.name || 'Item';
       document.getElementById('drawerSKU').textContent = item.sku || '—';
       document.getElementById('drawerBarcodeVal').textContent = item.barcode || '—';
       document.getElementById('drawerHSN').textContent = item.hsn || '—';
-      document.getElementById('drawerGST').textContent = (item.gst||0)+'%';
+      document.getElementById('drawerGST').textContent = (item.tax_rate||0)+'%';
       document.getElementById('drawerPurchasePrice').textContent = formatCurrency(item.purchase_price);
       document.getElementById('drawerSalesPrice').textContent = formatCurrency(item.sales_price);
-      document.getElementById('drawerAvailable').textContent = item.available_stock || 0;
+      document.getElementById('drawerAvailable').textContent = item.stock_qty || 0;
       document.getElementById('drawerReserved').textContent = item.reserved_stock || 0;
       // panels
       document.getElementById('overviewContent').textContent = item.notes || '—';
-      document.getElementById('stockContent').textContent = `Warehouse: ${item.warehouse||'Main'} — Available ${item.available_stock||0}`;
+      document.getElementById('stockContent').textContent = `Warehouse: ${item.warehouse||'Main'} — Available ${item.stock_qty||0}`;
       document.getElementById('pricingContent').textContent = `Purchase: ${formatCurrency(item.purchase_price)} · Selling: ${formatCurrency(item.sales_price)}`;
       // show drawer
       els.itemDrawer.setAttribute('aria-hidden','false');
@@ -141,27 +148,161 @@
   function closeDrawer(){ els.itemDrawer.setAttribute('aria-hidden','true'); }
 
   // Modal
-  function openAddModal(){ els.addItemModal.setAttribute('aria-hidden','false'); }
-  function closeAddModal(){ els.addItemModal.setAttribute('aria-hidden','true'); els.itemForm.reset(); }
+  function openAddModal(){  editingItemId = null; els.itemForm.reset(); els.addItemModal.setAttribute('aria-hidden','false');}
+    // function closeAddModal(){ els.addItemModal.setAttribute('aria-hidden','true'); els.itemForm.reset(); }
+  function closeAddModal(){ editingItemId = null; els.itemForm.reset(); els.addItemModal.setAttribute('aria-hidden','true');}
+  // function openEditModal(item){
+  //   openAddModal();
+  //   // populate
+  //   for(const k in item){ const el = els.itemForm.elements.namedItem(k); if(el) el.value = item[k]; }
+  // }
 
   function openEditModal(item){
-    openAddModal();
-    // populate
-    for(const k in item){ const el = els.itemForm.elements.namedItem(k); if(el) el.value = item[k]; }
-  }
+    editingItemId = item.id;
 
+    els.addItemModal.setAttribute('aria-hidden','false');
+
+    for (const key in item) {
+        const field = els.itemForm.elements.namedItem(key);
+        if (field) {
+            field.value = item[key] ?? '';
+        }
+    }
+
+    //document.getElementById('modalTitle').textContent = 'Edit Item';
+}
   async function submitItemForm(e){
     e.preventDefault();
     const form = new FormData(els.itemForm);
     const payload = Object.fromEntries(form.entries());
     // number casts
-    ['purchase_price','sales_price','reorder_level','min_stock','max_stock'].forEach(k=>{ if(payload[k]) payload[k]=Number(payload[k]); });
-    try{
-      await fetchJSON(ENDPOINT, {method:'POST',headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
-      closeAddModal();
-      await loadItems();
-    }catch(err){ console.error(err); alert('Save failed'); }
+    ['purchase_price', 'sales_price', 'reorder_level', 'min_stock', 'max_stock'].forEach(k => {
+    payload[k] = payload[k] === '' ? 0 : Number(payload[k]);
+});
+    try {
+
+    const url = editingItemId
+        ? `${ENDPOINT}/${editingItemId}`
+        : ENDPOINT;
+
+    const method = editingItemId
+        ? 'PUT'
+        : 'POST';
+
+    await fetchJSON(url, {
+        method,
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+    });
+
+    closeAddModal();
+    await loadItems();
+
+  } catch(err){
+      console.error(err);
+      // alert('Save failed');
+      showToast("Failed to save item","error");
   }
+  }
+
+  async function deleteItem(id) {
+
+    const confirmed = confirm(
+        "Are you sure you want to delete this item?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        await fetchJSON(`${ENDPOINT}/${id}`, {
+            method: "DELETE"
+        });
+
+        await loadItems();
+
+    } catch (err) {
+        console.error(err);
+        // alert("Delete failed");
+        showToast("Failed to delete item", "error");
+    }
+}
+
+function duplicateCurrentItem() {
+
+    if (!currentItem) return;
+
+    openAddModal();
+
+    els.itemForm.reset();
+
+    els.itemForm.name.value = currentItem.name + " Copy";
+    els.itemForm.sku.value = currentItem.sku + "-" + Date.now().toString().slice(-4);
+    els.itemForm.barcode.value = currentItem.barcode || "";
+    els.itemForm.category.value = currentItem.category || "";
+
+    els.itemForm.purchase_price.value = currentItem.purchase_price || 0;
+    els.itemForm.sales_price.value = currentItem.sales_price || 0;
+    els.itemForm.unit.value = currentItem.uom || "";
+    els.itemForm.gst.value = currentItem.tax_rate || 0;
+
+    els.itemForm.reorder_level.value = currentItem.reorder_level || 0;
+    els.itemForm.min_stock.value = currentItem.min_stock || 0;
+    els.itemForm.max_stock.value = currentItem.max_stock || 0;
+
+    els.itemForm.hsn.value = currentItem.hsn || "";
+    els.itemForm.image_url.value = currentItem.image_url || "";
+    els.itemForm.notes.value = currentItem.notes || "";
+}
+
+  async function importItems(e){
+
+    const file = e.target.files[0];
+
+    if(!file) return;
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+
+    try{
+
+        await fetch(`${ENDPOINT}/import`,{
+            method:"POST",
+            body:formData
+        });
+
+        showToast("Items imported successfully","success");
+
+        loadItems();
+
+    }catch(err){
+
+        console.error(err);
+
+        showToast("Import failed","error");
+
+    }
+
+    e.target.value = "";
+
+}
+
+const response = await fetch(`${ENDPOINT}/import`,{
+    method:"POST",
+    body:formData
+});
+
+const result = await response.json();
+
+showToast(
+    `${result.imported} items imported successfully`,
+    "success"
+);
+
+loadItems();
 
   // import/export
   function exportCSV(){
@@ -199,6 +340,11 @@
     els.modalCancel.addEventListener('click', closeAddModal);
     els.itemForm.addEventListener('submit', submitItemForm);
     els.drawerClose.addEventListener('click', closeDrawer);
+    els.importBtn.addEventListener("click", () => {document.getElementById("importFile").click();});
+    document.getElementById("drawerDuplicate").addEventListener("click", duplicateCurrentItem);
+    document.getElementById("drawerEdit").addEventListener("click", () => {if (currentItem) { openEditModal(currentItem);  }
+    document.getElementById("importFile").addEventListener("change", importItems);
+});
 
     // drawer tabs
     document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click', (e)=>{
@@ -206,6 +352,7 @@
       document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
       btn.classList.add('active');
       document.querySelector(`.tab-panel[data-panel="${btn.dataset.tab}"]`).classList.add('active');
+      
     }));
   }
 

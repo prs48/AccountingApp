@@ -1,0 +1,48 @@
+<header class="topbar">
+  <button class="topbar__toggle" id="sidebarToggle" type="button" aria-expanded="false" aria-controls="sidebar">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span class="sr-only">Toggle navigation</span>
+  </button>
+
+  <div class="topbar__content">
+    <nav class="breadcrumb" aria-label="Breadcrumb" id="breadcrumb">
+      <ol>
+        <li><a href="#">Home</a></li>
+        <li><a href="#">Operations</a></li>
+        <li aria-current="page">Dashboard</li>
+      </ol>
+    </nav>
+
+    <div class="topbar__search">
+      <i data-lucide="search" aria-hidden="true"></i>
+      <input id="globalSearch" type="search" placeholder="Search invoices, customers, items" aria-label="Global ERP search">
+      <span class="topbar__search-hint">Ctrl + K</span>
+    </div>
+
+    <div class="topbar__actions">
+      <div class="topbar__clock" id="liveClock" aria-live="polite"></div>
+      <div class="topbar__badge" id="financialPeriodBadge">FY 2025-26</div>
+      <button class="topbar__icon-btn" id="notificationBell" type="button" aria-label="Notifications">
+        <i data-lucide="bell"></i>
+        <span class="topbar__icon-dot">3</span>
+      </button>
+      <div class="profile-menu">
+        <button class="profile-menu__trigger" id="profileToggle" type="button" aria-expanded="false" aria-controls="profileDropdown">
+          <span class="profile-menu__avatar" id="profileAvatar">RK</span>
+          <span class="profile-menu__meta">
+            <strong id="topbarProfileName">Loading user…</strong>
+            <small id="topbarProfileRole">Account manager</small>
+          </span>
+          <i data-lucide="chevron-down" aria-hidden="true"></i>
+        </button>
+        <div class="profile-menu__dropdown" id="profileDropdown" hidden>
+          <a href="#">Profile</a>
+          <a href="#">Preferences</a>
+          <a href="#">Sign out</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

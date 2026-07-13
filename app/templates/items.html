@@ -1,18 +1,15 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Item Master — Rafiya ERP</title>
-  <link rel="stylesheet" href="/static/styles.css">
-  <link rel="stylesheet" href="/static/customers.css">
-  <link rel="stylesheet" href="/static/items.css">
-  <script src="https://unpkg.com/lucide/dist/lucide.min.js"></script>
-</head>
-<body class="erp-shell">
-  <!-- Sidebar + Topbar are shared by the shell. Only page-specific content below -->
-  <main class="page-wrapper">
-    <div class="page-header">
+{% extends "base.html" %}
+
+{% block title %}
+Items
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/items.css">
+{% endblock %}
+
+{% block content %}
+<div class="items-header">
       <div class="page-title">Item Master</div>
       <div class="page-actions">
         <button class="btn btn-ghost" id="importBtn"><i data-lucide="upload"></i> Import</button>
@@ -20,7 +17,7 @@
         <button class="btn btn-primary" id="newItemBtn"><i data-lucide="plus"></i> New Item</button>
       </div>
     </div>
-
+    <input type="file" id="importFile" accept=".csv,.xlsx" hidden>
     <section class="inventory-dashboard">
       <div class="kpis">
         <div class="kpi-card">
@@ -237,10 +234,8 @@
         </form>
       </div>
     </div>
+{% endblock %}
 
-  </main>
-
-  <script src="/static/items.js" defer></script>
-  <script>lucide.replace()</script>
-</body>
-</html>
+{% block scripts %}
+<script src="/static/js/items.js"></script>
+{% endblock %}

@@ -51,18 +51,45 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+
   if (profileToggle && profileDropdown) {
-    profileToggle.addEventListener('click', () => {
-      const isHidden = profileDropdown.hasAttribute('hidden');
-      if (isHidden) {
-        profileDropdown.removeAttribute('hidden');
-        profileToggle.setAttribute('aria-expanded', 'true');
-      } else {
-        profileDropdown.setAttribute('hidden', '');
-        profileToggle.setAttribute('aria-expanded', 'false');
-      }
+
+    profileToggle.addEventListener("click", (e) => {
+
+        e.stopPropagation();
+
+        const hidden = profileDropdown.hasAttribute("hidden");
+
+        if(hidden){
+            profileDropdown.removeAttribute("hidden");
+        }else{
+            profileDropdown.setAttribute("hidden","");
+        }
+
     });
-  }
+
+    document.addEventListener("click", () => {
+        profileDropdown.setAttribute("hidden","");
+    });
+
+    profileDropdown.addEventListener("click",(e)=>{
+        e.stopPropagation();
+    });
+
+    // profileToggle.addEventListener("click", (e) => {
+    // e.stopPropagation();
+    // profileDropdown.classList.toggle("show");
+    //   });
+
+    //   document.addEventListener("click", () => {
+    //       profileDropdown.classList.remove("show");
+    //   });
+
+    //   profileDropdown.addEventListener("click", (e) => {
+    //       e.stopPropagation();
+    //   });
+}
+
 
   document.querySelectorAll('.sidebar__group-toggle').forEach((button) => {
     button.addEventListener('click', () => {

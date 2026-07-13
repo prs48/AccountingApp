@@ -4,9 +4,18 @@
   --muted: #6b7280;
 }
 
-.page-header { display:flex; align-items:center; justify-content:space-between; padding:1rem 0; }
+.items-header { display:flex; align-items:center; justify-content:space-between; padding:1rem 0; }
 .page-title { font-size:1.25rem; font-weight:600; }
 .page-actions button { margin-left:.5rem; }
+
+.btn-danger{
+    color:#dc2626;
+}
+
+.btn-danger:hover{
+    background:#fee2e2;
+    color:#b91c1c;
+}
 
 .inventory-dashboard .kpis { display:flex; gap:1rem; margin-bottom:1rem; }
 .kpi-card { flex:1; background:var(--kpi-bg); padding:1rem; border-radius:8px; box-shadow:var(--card-shadow); }

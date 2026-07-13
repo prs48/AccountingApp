@@ -1,5 +1,8 @@
 from pathlib import Path
 
+from fastapi.templating import Jinja2Templates
+from fastapi import Request
+
 from fastapi import Depends, FastAPI
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -30,6 +33,10 @@ app = FastAPI(title="Accounting Operations API", version="0.1.0")
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 
+TEMPLATES_DIR = BASE_DIR / "templates"
+
+templates = Jinja2Templates(directory=TEMPLATES_DIR)
+
 Base.metadata.create_all(bind=engine)
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -45,10 +52,27 @@ def frontend_login() -> FileResponse:
 	return FileResponse(STATIC_DIR / "login.html")
 
 
-@app.get("/dashboard", include_in_schema=False)
-def frontend_dashboard() -> FileResponse:
-	return FileResponse(STATIC_DIR / "dashboard.html")
+# @app.get("/dashboard", include_in_schema=False)
+# def frontend_dashboard() -> FileResponse:
+# 	return FileResponse(STATIC_DIR / "dashboard.html")
 
+@app.get("/dashboard", include_in_schema=False)
+def frontend_dashboard(request: Request):
+    return templates.TemplateResponse(
+        "dashboard.html",
+        {
+            "request": request
+        }
+    )
+
+@app.get("/items", include_in_schema=False)
+def frontend_dashboard(request: Request):
+    return templates.TemplateResponse(
+        "items.html",
+        {
+            "request": request
+        }
+    )
 
 @app.get("/invoice-list", include_in_schema=False)
 def frontend_invoices() -> FileResponse:

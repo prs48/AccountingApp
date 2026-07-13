@@ -169,27 +169,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  if (profileToggle && profileDropdown) {
-    profileToggle.addEventListener('click', () => {
-      const isHidden = profileDropdown.hasAttribute('hidden');
-      if (isHidden) {
-        profileDropdown.removeAttribute('hidden');
-        profileToggle.setAttribute('aria-expanded', 'true');
-      } else {
-        profileDropdown.setAttribute('hidden', '');
-        profileToggle.setAttribute('aria-expanded', 'false');
-      }
-    });
-  }
-
-  document.querySelectorAll('.sidebar__group-toggle').forEach((button) => {
-    button.addEventListener('click', () => {
-      const body = button.nextElementSibling;
-      const isExpanded = button.getAttribute('aria-expanded') === 'true';
-      button.setAttribute('aria-expanded', String(!isExpanded));
-      if (body) body.hidden = isExpanded;
-    });
-  });
 
   updateClock();
   window.setInterval(updateClock, 1000);
