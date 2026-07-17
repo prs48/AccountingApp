@@ -1,6 +1,10 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+
+from typing import Optional
+from fastapi import Query
+
 from app.db import get_db
 from app.models import Invoice
 from app.schemas import InvoiceCreate, InvoiceFromSalesOrderCreate, InvoiceRead, InvoiceUpdate
@@ -20,8 +24,16 @@ def create_invoice_by_sales_order(payload: InvoiceFromSalesOrderCreate, db: Sess
 
 
 @router.get("", response_model=list[InvoiceRead])
-def list_invoices(db: Session = Depends(get_db)):
-    return db.query(Invoice).all()
+def list_invoices(
+    party_id: Optional[int] = Query(None),
+    db: Session = Depends(get_db),
+):
+    query = db.query(Invoice)
+
+    if party_id is not None:
+        query = query.filter(Invoice.party_id == party_id)
+
+    return query.all()
 
 
 @router.put("/{invoice_id}", response_model=InvoiceRead)

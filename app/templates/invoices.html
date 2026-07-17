@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}
+Invoices
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/invoices.css">
+{% endblock %}
+
+{% block content %}
+<header class="topbar">
+  <div>
+    <p class="eyebrow">Sales & Finance</p>
+    <h2>Invoice List</h2>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-secondary" id="exportBtn" type="button">
+      <i data-lucide="download"></i>
+      <span>Export</span>
+    </button>
+    <button class="btn btn-primary" id="newInvoiceBtn" type="button">
+      <i data-lucide="plus"></i>
+      <span>New Invoice</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero-card">
+  <div>
+    <p class="eyebrow">Collections overview</p>
+    <h3 id="heroTitle">Invoice pipeline</h3>
+    <p id="heroSubtitle">Monitor customer invoicing, due dates, and payment milestones in one place.</p>
+  </div>
+  <div class="hero-metrics" id="summaryCards"></div>
+</section>
+
+<section class="panel">
+  <div class="toolbar">
+    <div class="search-box">
+      <i data-lucide="search"></i>
+      <input id="searchInput" type="search" placeholder="Search invoice, customer, status" />
+    </div>
+
+    <div class="filters">
+      <label class="field">
+        <span>Status</span>
+        <select id="statusFilter">
+          <option value="all">All statuses</option>
+          <option value="draft">Draft</option>
+          <option value="posted">Posted</option>
+          <option value="canceled">Canceled</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Customer</span>
+        <select id="customerFilter">
+          <option value="all">All customers</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>From</span>
+        <input id="fromDate" type="date" />
+      </label>
+
+      <label class="field">
+        <span>To</span>
+        <input id="toDate" type="date" />
+      </label>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="invoice-table">
+      <thead>
+        <tr>
+          <th><input id="selectAllRows" type="checkbox" /></th>
+          <th data-sort="id">Invoice No</th>
+          <th data-sort="customer">Customer</th>
+          <th data-sort="invoice_date">Invoice Date</th>
+          <th data-sort="due_date">Due Date</th>
+          <th data-sort="grand_total">Amount</th>
+          <th>Status</th>
+          <th>Payment Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="invoiceTableBody"></tbody>
+    </table>
+  </div>
+
+  <div id="loadingState" class="state state-loading" hidden>
+    <div class="spinner"></div>
+    <p>Loading invoices…</p>
+  </div>
+
+  <div id="emptyState" class="state" hidden>
+    <i data-lucide="file-x"></i>
+    <h4>No invoices found</h4>
+    <p>Try changing your filters or create a new invoice.</p>
+  </div>
+
+  <div class="pagination-row">
+    <div id="selectionSummary" class="selection-summary">0 selected</div>
+    <div class="pagination-controls">
+      <button class="btn btn-secondary" id="prevPage" type="button">Previous</button>
+      <span id="pageInfo">Page 1</span>
+      <button class="btn btn-secondary" id="nextPage" type="button">Next</button>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/invoices.js"></script>
+{% endblock %}

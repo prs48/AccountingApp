@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (toggle) toggle.setAttribute('aria-expanded', 'false');
   };
 
+  
   const openSidebar = () => {
     if (!sidebar) return;
     sidebar.classList.add('is-open');

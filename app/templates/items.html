@@ -9,14 +9,17 @@ Items
 {% endblock %}
 
 {% block content %}
-<div class="items-header">
-      <div class="page-title">Item Master</div>
-      <div class="page-actions">
-        <button class="btn btn-ghost" id="importBtn"><i data-lucide="upload"></i> Import</button>
-        <button class="btn btn-ghost" id="exportBtn"><i data-lucide="download"></i> Export</button>
-        <button class="btn btn-primary" id="newItemBtn"><i data-lucide="plus"></i> New Item</button>
-      </div>
-    </div>
+<header class="topbar">
+  <div>
+    <p class="eyebrow">CRM & Collections</p>
+    <h2>Item Master</h2>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-secondary" id="importBtn" type="button"><i data-lucide="upload"></i><span>Import</span></button>
+    <button class="btn btn-secondary" id="exportBtn" type="button"><i data-lucide="download"></i><span>Export</span></button>
+    <button class="btn btn-primary" id="newItemBtn" type="button"><i data-lucide="plus"></i><span>New Item</span></button>
+  </div>
+</header>
     <input type="file" id="importFile" accept=".csv,.xlsx" hidden>
     <section class="inventory-dashboard">
       <div class="kpis">
@@ -52,6 +55,50 @@ Items
         </div>
       </div>
     </section>
+
+    <section class="filter-panel" id="filterPanel" hidden>
+
+  <div class="filter-grid">
+
+    <div class="filter-group">
+      <label>Category</label>
+      <input type="text" id="filterCategory" placeholder="Category">
+    </div>
+
+    <div class="filter-group">
+      <label>GST</label>
+      <select id="filterGST">
+        <option value="">All</option>
+        <option value="0">0%</option>
+        <option value="5">5%</option>
+        <option value="12">12%</option>
+        <option value="18">18%</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Unit</label>
+      <input type="text" id="filterUnit" placeholder="pcs">
+    </div>
+
+    <div class="filter-group">
+      <label>Stock</label>
+      <select id="filterStock">
+        <option value="">All</option>
+        <option value="instock">In Stock</option>
+        <option value="low">Low Stock</option>
+        <option value="out">Out of Stock</option>
+      </select>
+    </div>
+
+  </div>
+
+  <div class="filter-actions">
+    <button class="btn btn-secondary" id="resetFilters">Reset</button>
+    <button class="btn btn-primary" id="applyFilters">Apply</button>
+  </div>
+
+  </section>
 
     <section class="grid-section">
       <div class="table-wrap">

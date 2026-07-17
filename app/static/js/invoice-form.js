@@ -9,8 +9,13 @@ const state = {
   autosaveTimer: null,
 };
 
+
 function currency(value) {
   return `₹${Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+}
+
+function getCustomerIdFromUrl() {
+    return new URLSearchParams(window.location.search).get("customer_id");
 }
 
 function todayString() {
@@ -33,7 +38,7 @@ function refreshCustomerCard() {
   byId('customerPhone').textContent = customer?.phone || '—';
   byId('customerEmail').textContent = customer?.email || '—';
   byId('customerOutstanding').textContent = currency(customer?.opening_balance || 0);
-  byId('customerBilling').textContent = customer ? `${customer.name}\n${customer.address || 'Billing address not provided'}` : 'Select a customer to populate billing details.';
+  byId('customerBilling').textContent = customer ? `${customer.name}\n${customer.billing_address || 'Billing address not provided'}` : 'Select a customer to populate billing details.';
   byId('customerShipping').textContent = customer?.shipping_address || 'Shipping address will appear here.';
 }
 
@@ -50,16 +55,26 @@ function buildLineItemTemplate(line, index) {
 
   return `
     <tr>
-      <td>
-        <input class="item-search" list="items-list-${index}" data-field="item_search" data-index="${index}" value="${item ? item.name : ''}" placeholder="Search item or SKU" />
-        <datalist id="items-list-${index}">${itemOptions}</datalist>
-      </td>
+      <td class="item-search-cell">
+    <input
+        class="item-search"
+        autocomplete="off"
+        data-field="item_search"
+        data-index="${index}"
+        value="${item ? item.name : ''}"
+        placeholder="Search item..."
+    />
+
+    <div class="item-search-results"
+         id="results-${index}">
+    </div>
+</td>
       <td>${hsn}</td>
       <td>${uom}</td>
-      <td><input type="number" min="1" step="0.01" data-field="qty" data-index="${index}" value="${line.qty || 1}" /></td>
+      <td><input type="number" min="1" step="1" data-field="qty" data-index="${index}" value="${line.qty || 1}" /></td>
       <td><input type="number" min="0" step="0.01" data-field="unit_price" data-index="${index}" value="${line.unit_price || 0}" /></td>
-      <td><input type="number" min="0" step="0.01" data-field="discount" data-index="${index}" value="${line.discount || 0}" /></td>
-      <td><input type="number" min="0" step="0.01" data-field="tax_rate" data-index="${index}" value="${line.tax_rate || item?.tax_rate || 0}" /></td>
+      <td><input type="number" min="0" step="1" data-field="discount" data-index="${index}" value="${line.discount || 0}" /></td>
+      <td><input type="number" min="0" step="1" data-field="tax_rate" data-index="${index}" value="${line.tax_rate || item?.tax_rate || 0}" /></td>
       <td>${currency(lineTotal)}</td>
       <td><button class="btn btn-secondary" data-action="remove" data-index="${index}" type="button">Remove</button></td>
     </tr>
@@ -82,19 +97,105 @@ function renderLines() {
       const field = event.target.dataset.field;
       const line = state.lines[index];
       if (!line) return;
-      if (field === 'item_search') {
-        const item = state.items.find((entry) => entry.name.toLowerCase() === event.target.value.toLowerCase() || entry.sku.toLowerCase() === event.target.value.toLowerCase());
-        if (item) {
-          line.item_id = item.id;
-          line.unit_price = item.sales_price || 0;
-          line.tax_rate = item.tax_rate || 0;
-          line.uom = item.uom || 'pcs';
-          line.hsn = item.sku || '—';
-        }
-      } else if (field === 'qty' || field === 'unit_price' || field === 'discount' || field === 'tax_rate') {
-        line[field] = Number(event.target.value || 0);
+      if(field==="item_search"){
+
+    //const query = event.target.value.toLowerCase();
+    const query = event.target.value.trim().toLowerCase();
+
+    console.log("Query:", query);
+
+    const matches = state.items.filter(item => {
+
+        console.log(item.name);
+
+        return (
+            item.name.toLowerCase().includes(query) ||
+            item.sku.toLowerCase().includes(query)
+        );
+
+    }).slice(0,10);
+
+    console.log(matches);
+    //const results = byId(`results-${index}`);
+    const results = byId("itemSearchPopup");
+
+    const rect = event.target.getBoundingClientRect();
+
+    results.style.left = rect.left + "px";
+    results.style.top = rect.bottom + 4 + "px";
+    results.style.width = rect.width + "px";
+    if(query.length===0){
+        results.style.display="none";
+        return;
+    }
+
+    // const matches = state.items.filter(item=>{
+    //     console.log("Query:", query);
+    //     return (
+    //         item.name.toLowerCase().includes(query) ||
+
+    //         item.sku.toLowerCase().includes(query)
+    //     );
+        
+
+    // }).slice(0,10);
+    // console.log("Matches:", matches.length);
+    //     console.log(matches);
+
+    results.innerHTML = matches.map(item=>`
+
+        <div class="item-result"
+             data-id="${item.id}">
+
+            <strong>${item.name}</strong>
+
+            <small>
+
+                ${item.sku}
+
+                • ₹${item.sales_price}
+
+                • Stock ${item.stock_qty}
+
+            </small>
+
+        </div>
+
+    `).join('');
+
+    console.log("Children:", results.children.length);
+console.log(results.innerHTML);
+
+    results.style.display =
+        matches.length ? "block":"none";
+
+    results.querySelectorAll(".item-result")
+    .forEach(result=>{
+
+        result.onclick=()=>{
+
+            const selected = state.items.find(i=>i.id==result.dataset.id);
+
+            line.item_id = selected.id;
+            line.unit_price = selected.sales_price;
+            line.tax_rate = selected.tax_rate;
+
+            results.style.display="none";
+
+            renderLines();
+
+        };
+
+    });
+    }else if (
+      field === 'qty' ||
+      field === 'unit_price' ||
+      field === 'discount' ||
+      field === 'tax_rate'
+      ) {
+          line[field] = Number(event.target.value || 0);
+          renderLines();
       }
-      renderLines();
     });
   });
 
@@ -108,6 +209,15 @@ function renderLines() {
 
   updateTotals();
 }
+document.addEventListener("click",(e)=>{
+
+    if(
+        !e.target.classList.contains("item-search")
+    ){
+        byId("itemSearchPopup").style.display="none";
+    }
+
+});
 
 function updateTotals() {
   const subtotal = state.lines.reduce((sum, line) => sum + Number(line.qty || 0) * Number(line.unit_price || 0), 0);
@@ -184,7 +294,7 @@ async function loadOptions() {
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
   const [partiesRes, itemsRes] = await Promise.all([
     fetch('/parties', { headers }),
-    fetch('/items', { headers }),
+    fetch('/api/items', { headers }),
   ]);
 
   if (!partiesRes.ok || !itemsRes.ok) {
@@ -192,16 +302,30 @@ async function loadOptions() {
   }
 
   state.parties = await partiesRes.json();
-  state.items = await itemsRes.json();
+  const itemsData = await itemsRes.json();
+  state.items = itemsData.items;
+  console.log("Items loaded:", state.items.length);
+console.log(state.items);
   const partySelect = byId('partySelect');
   partySelect.innerHTML = state.parties
     .filter((party) => party.party_type === 'customer' || party.party_type === 'both')
     .map((party) => `<option value="${party.id}">${party.name}</option>`)
     .join('');
 
-  if (!state.lines.length) {
-    state.lines = [{ item_id: state.items[0]?.id || 0, qty: 1, unit_price: state.items[0]?.sales_price || 0, tax_rate: state.items[0]?.tax_rate || 0, discount: 0 }];
+  const customerId = getCustomerIdFromUrl();
+  if (customerId) {
+      partySelect.value = customerId;
   }
+
+  if (!state.lines.length) {
+  state.lines = [{
+      item_id: null,
+      qty: 1,
+      unit_price: 0,
+      tax_rate: 0,
+      discount: 0
+  }]; 
+ }
   refreshCustomerCard();
   renderLines();
 }
@@ -275,10 +399,16 @@ function bindEvents() {
   byId('notesField').addEventListener('input', autosaveDraft);
 
   byId('addLineBtn').addEventListener('click', () => {
-    state.lines.push({ item_id: state.items[0]?.id || 0, qty: 1, unit_price: state.items[0]?.sales_price || 0, tax_rate: state.items[0]?.tax_rate || 0, discount: 0 });
-    renderLines();
+    state.lines.push({
+        item_id: null,
+        qty: 1,
+        unit_price: 0,
+        tax_rate: 0,
+        discount: 0
+    });
     autosaveDraft();
-  });
+    renderLines();
+});
 
   byId('saveDraftBtn').addEventListener('click', () => {
     saveDraft();
@@ -313,7 +443,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   try {
     await loadOptions();
+    if (!getCustomerIdFromUrl()) {
     restoreDraft();
+}
   } catch (error) {
     showMessage(error.message, true);
   }

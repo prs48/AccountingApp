@@ -115,9 +115,10 @@ function renderTable() {
   body.querySelectorAll('.action-chip').forEach((button) => {
     button.addEventListener('click', () => {
       const id = Number(button.dataset.id);
+      console.log("Invoice Customer ID:", id);
       if (button.dataset.action === 'view') openDrawer(id);
       else if (button.dataset.action === 'edit') openModal(id);
-      else if (button.dataset.action === 'invoice') window.location.href = '/invoice-create';
+      else if (button.dataset.action === 'invoice') window.location.href = `/invoice-create?customer_id=${id}`;
     });
   });
 }
@@ -146,15 +147,85 @@ function openDrawer(customerId) {
   state.selectedCustomer = customer;
   byId('drawerTitle').textContent = customer.name;
   byId('profileDrawer').hidden = false;
-  byId('drawerContent').innerHTML = `
+  switchDrawerTab("overview");
+  // byId('overviewTab').innerHTML = `
+  //   <div class="profile-card">
+  //     <h4>${customer.name}</h4>
+  //     <p class="subtle">Customer profile and activity summary</p>
+  //     <div class="profile-actions">
+  //       <button class="btn btn-secondary" type="button" data-action="edit-drawer">Edit</button>
+  //       <button class="btn btn-secondary" type="button">View Ledger</button>
+  //       <button class="btn btn-primary" type="button">Create Invoice</button>
+  //       <button class="btn btn-secondary" type="button">Receive Payment</button>
+  //     </div>
+  //   </div>
+  //   <div class="info-card">
+  //     <h4>Customer Details</h4>
+  //     <div class="info-row"><span>GSTIN</span><strong>${customer.tax_id || '—'}</strong></div>
+  //     <div class="info-row"><span>PAN</span><strong>—</strong></div>
+  //     <div class="info-row"><span>Phone</span><strong>${customer.phone || '—'}</strong></div>
+  //     <div class="info-row"><span>Email</span><strong>${customer.email || '—'}</strong></div>
+  //     <div class="info-row"><span>Billing Address</span><strong>${customer.billing_address || '—'}</strong></div>
+  //     <div class="info-row"><span>Shipping Address</span><strong>${customer.shipping_address || '—'}</strong></div>
+  //     <div class="info-row"><span>Outstanding Balance</span><strong>${currency(Number(customer.opening_balance || 0))}</strong></div>
+  //     <div class="info-row"><span>Credit Limit</span><strong>${currency(Number(customer.credit_limit || 0))}</strong></div>
+  //   </div>
+  //   <div class="timeline-card">
+  //     <h4>Recent Transactions</h4>
+  //     <div class="timeline-item"><strong>Invoice posted</strong><div>${currency(Number(customer.opening_balance || 0))}</div></div>
+  //     <div class="timeline-item"><strong>Payment received</strong><div>${currency(Math.max(0, Number(customer.opening_balance || 0) - 5000))}</div></div>
+  //     <div class="timeline-item"><strong>Credit limit review</strong><div>${currency(Number(customer.credit_limit || 0))}</div></div>
+  //   </div>
+  // `;
+  // loadCustomerInvoices(customer.id);
+  // byId('drawerContent').querySelector('[data-action="edit-drawer"]').addEventListener('click', () => openModal(customer.id));
+}
+
+function switchDrawerTab(tab) {
+
+    document.querySelectorAll(".tab-btn").forEach(btn =>
+        btn.classList.toggle(
+            "is-active",
+            btn.dataset.tab === tab
+        )
+    );
+
+    switch (tab) {
+
+        case "overview":
+            renderOverview();
+            break;
+
+        case "invoices":
+            renderInvoices();
+            break;
+
+        case "payments":
+            renderPayments();
+            break;
+
+        case "ledger":
+            renderLedger();
+            break;
+
+        case "notes":
+            renderNotes();
+            break;
+
+    }
+
+}
+
+function renderOverview() {
+
+    const customer = state.selectedCustomer;
+
+    byId("drawerContent").innerHTML = `
     <div class="profile-card">
       <h4>${customer.name}</h4>
       <p class="subtle">Customer profile and activity summary</p>
       <div class="profile-actions">
         <button class="btn btn-secondary" type="button" data-action="edit-drawer">Edit</button>
-        <button class="btn btn-secondary" type="button">View Ledger</button>
-        <button class="btn btn-primary" type="button">Create Invoice</button>
-        <button class="btn btn-secondary" type="button">Receive Payment</button>
       </div>
     </div>
     <div class="info-card">
@@ -174,13 +245,231 @@ function openDrawer(customerId) {
       <div class="timeline-item"><strong>Payment received</strong><div>${currency(Math.max(0, Number(customer.opening_balance || 0) - 5000))}</div></div>
       <div class="timeline-item"><strong>Credit limit review</strong><div>${currency(Number(customer.credit_limit || 0))}</div></div>
     </div>
-  `;
-  byId('drawerContent').querySelector('[data-action="edit-drawer"]').addEventListener('click', () => openModal(customer.id));
+    `;
+
+    byId("drawerContent")
+        .querySelector('[data-action="edit-drawer"]')
+        .addEventListener("click", () =>
+            openModal(customer.id)
+        );
+
+}
+
+function renderInvoices() {
+
+    byId("drawerContent").innerHTML = `
+        <div id="customerInvoices">
+            Loading invoices...
+        </div>
+    `;
+
+    loadCustomerInvoices(state.selectedCustomer.id);
+
+}
+
+function renderPayments() {
+
+    byId("drawerContent").innerHTML = `
+        <div class="empty-state">
+            <h3>Payments</h3>
+            <p>Payment module coming soon.</p>
+        </div>
+    `;
+
+}
+
+function renderLedger() {
+
+    byId("drawerContent").innerHTML = `
+        <div class="empty-state">
+            <h3>Ledger</h3>
+            <p>Ledger module coming soon.</p>
+        </div>
+    `;
+
+}
+
+function renderNotes() {
+
+    byId("drawerContent").innerHTML = `
+        <div class="empty-state">
+            <h3>Notes</h3>
+            <p>No notes yet.</p>
+        </div>
+    `;
+
 }
 
 function closeDrawer() {
   byId('profileDrawer').hidden = true;
   state.selectedCustomer = null;
+}
+
+async function loadCustomerInvoices(customerId) {
+
+    const response = await fetch(`/invoices?party_id=${customerId}`);
+
+    if (!response.ok) {
+        console.error("Unable to load invoices");
+        return;
+    }
+
+    const invoices = await response.json();
+
+    renderCustomerInvoices(invoices);
+}
+
+function formatDate(date){
+
+    return new Date(date).toLocaleDateString("en-IN",{
+
+        day:"2-digit",
+
+        month:"short",
+
+        year:"numeric"
+
+    });
+
+}
+
+function renderCustomerInvoices(invoices) {
+
+    const container = byId("customerInvoices");
+    const totalInvoices = invoices.length;
+
+    const postedInvoices = invoices.filter(i =>
+        (i.status || "").toLowerCase() === "posted"
+    ).length;
+
+    const totalAmount = invoices.reduce(
+        (sum, i) => sum + Number(i.grand_total || 0),
+        0
+    );
+
+    if (!invoices.length) {
+
+        container.innerHTML = `
+            <div class="empty-state">
+                <h3>No invoices yet</h3>
+                <p>Create the first invoice for this customer.</p>
+
+                <button
+                    class="btn btn-primary"
+                    id="newInvoiceFromDrawer">
+
+                    Create Invoice
+
+                </button>
+            </div>
+        `;
+
+        byId("newInvoiceFromDrawer").onclick = () => {
+
+            window.location.href =
+                `/invoice-create?customer_id=${state.selectedCustomer.id}`;
+
+        };
+
+        return;
+
+    }
+
+    container.innerHTML = `
+
+      <div class="drawer-summary">
+
+          <div class="summary-box">
+              <span>Total</span>
+              <strong>${totalInvoices}</strong>
+          </div>
+
+          <div class="summary-box">
+              <span>Posted</span>
+              <strong>${postedInvoices}</strong>
+          </div>
+
+          <div class="summary-box">
+              <span>Amount</span>
+              <strong>₹${totalAmount.toLocaleString()}</strong>
+          </div>
+
+      </div>
+
+      <div class="drawer-toolbar">
+
+          <button
+              class="btn btn-primary"
+              id="createInvoiceBtn">
+
+              + Create Invoice
+
+          </button>
+
+      </div>
+
+      <div class="invoice-history">
+
+      ${invoices.map(invoice=>`
+
+      <div class="invoice-card">
+
+          <div class="invoice-card-header">
+
+              <strong>
+                  ${invoice.invoice_number || `INV-${invoice.id}`}
+              </strong>
+
+              <span class="badge badge-${invoice.status.toLowerCase()}">
+                  ${invoice.status}
+              </span>
+
+          </div>
+
+          <div class="invoice-meta">
+
+              <span>📅 ${formatDate(invoice.invoice_date)}</span>
+
+              <strong>
+                  ₹${Number(invoice.grand_total).toLocaleString()}
+              </strong>
+
+          </div>
+
+          <div class="invoice-actions">
+
+              <button
+                  class="btn btn-secondary btn-sm"
+                  data-view="${invoice.id}">
+
+                  View
+
+              </button>
+
+              <button
+                  class="btn btn-primary btn-sm"
+                  data-edit="${invoice.id}">
+
+                  Edit
+
+              </button>
+
+          </div>
+
+      </div>
+
+`).join("")}
+
+</div>
+
+`;
+    byId("createInvoiceDrawer").onclick = () => {
+
+    window.location.href =
+        `/invoice-create?customer_id=${state.selectedCustomer.id}`;
+
+};
+
 }
 
 function openModal(customerId = null) {
@@ -263,6 +552,43 @@ async function saveCustomer(event) {
   await loadCustomers();
 }
 
+function switchDrawerTab(tab) {
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+
+        btn.classList.toggle(
+            "is-active",
+            btn.dataset.tab === tab
+        );
+
+    });
+
+    switch(tab){
+
+        case "overview":
+            renderOverview();
+            break;
+
+        case "invoices":
+            renderInvoices();
+            break;
+
+        case "payments":
+            renderPayments();
+            break;
+
+        case "ledger":
+            renderLedger();
+            break;
+
+        case "notes":
+            renderNotes();
+            break;
+
+    }
+
+}
+
 function bindEvents() {
   byId('searchInput').addEventListener('input', applyFilters);
   byId('statusFilter').addEventListener('change', applyFilters);
@@ -294,6 +620,15 @@ function bindEvents() {
     link.download = 'customers.csv';
     link.click();
   });
+  document.querySelectorAll(".tab-btn").forEach(tab => {
+
+    tab.addEventListener("click", () => {
+
+        switchDrawerTab(tab.dataset.tab);
+
+    });
+
+});
 }
 
 document.addEventListener('DOMContentLoaded', async () => {

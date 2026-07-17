@@ -15,6 +15,43 @@ body { margin: 0; font-family: 'Inter', system-ui, -apple-system, BlinkMacSystem
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 
+.item-search-cell{
+    position:relative;
+    min-width:260px;
+}
+
+.item-search-popup{
+    position:fixed;
+    display:none;
+    background:#fff;
+    width:360px;
+    max-height:320px;
+    overflow-y:auto;
+    border:1px solid var(--border);
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+    z-index:99999;
+}
+
+.item-result{
+    padding:12px;
+    cursor:pointer;
+    border-bottom:1px solid #eee;
+}
+
+.item-result:hover{
+    background:#eff6ff;
+}
+
+.item-result strong{
+    display:block;
+    font-size:.92rem;
+}
+
+.item-result small{
+    color:#64748b;
+}
+
 .app-shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }
 .sidebar { background: #0f172a; color: #e2e8f0; padding: 1.25rem 1rem; }
 .brand-block { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.4rem; }

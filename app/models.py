@@ -92,14 +92,32 @@ class Party(Base):
     __tablename__ = "parties"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    # Basic
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     party_type: Mapped[PartyType] = mapped_column(SQLEnum(PartyType), nullable=False)
+    # Contact
+    phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    email: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # Address
+    billing_address: Mapped[str | None] = mapped_column(Text, nullable=True)
+    shipping_address: Mapped[str | None] = mapped_column(Text, nullable=True)
+    city: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    state: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    country: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    pincode: Mapped[str | None] = mapped_column(String(15), nullable=True)
+    # Tax
     tax_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    pan: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    # Financial
     credit_limit: Mapped[float] = mapped_column(Float, default=0.0)
     payment_terms_days: Mapped[int] = mapped_column(Integer, default=0)
     opening_balance: Mapped[float] = mapped_column(Float, default=0.0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
-
+    # Notes
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
 
 class Item(Base):
     __tablename__ = "items"

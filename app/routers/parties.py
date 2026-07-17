@@ -26,7 +26,30 @@ def create_party(payload: PartyCreate, db: Session = Depends(get_db)):
         if existing:
             raise HTTPException(status_code=400, detail="Party with this tax_id already exists")
 
-    party = Party(**payload.model_dump())
+    party = Party(
+    name=payload.name,
+    party_type=payload.party_type,
+
+    phone=payload.phone,
+    email=payload.email,
+
+    billing_address=payload.billing_address,
+    shipping_address=payload.shipping_address,
+
+    city=payload.city,
+    state=payload.state,
+    country=payload.country,
+    pincode=payload.pincode,
+
+    tax_id=payload.tax_id,
+    pan=payload.pan,
+
+    credit_limit=payload.credit_limit,
+    payment_terms_days=payload.payment_terms_days,
+    opening_balance=payload.opening_balance,
+
+    notes=payload.notes
+)
     db.add(party)
     db.commit()
     db.refresh(party)
@@ -51,9 +74,26 @@ def update_party(party_id: int, payload: PartyUpdate, db: Session = Depends(get_
 
     party.name = payload.name
     party.party_type = payload.party_type
+
+    party.phone = payload.phone
+    party.email = payload.email
+
+    party.billing_address = payload.billing_address
+    party.shipping_address = payload.shipping_address
+
+    party.city = payload.city
+    party.state = payload.state
+    party.country = payload.country
+    party.pincode = payload.pincode
+
     party.tax_id = payload.tax_id
+    party.pan = payload.pan
+
     party.credit_limit = payload.credit_limit
     party.payment_terms_days = payload.payment_terms_days
+    party.opening_balance = payload.opening_balance
+
+    party.notes = payload.notes
 
     db.add(party)
     db.commit()

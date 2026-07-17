@@ -18,30 +18,48 @@ from app.models import (
 
 
 class PartyCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+
+    name: str
     party_type: PartyType
+    phone: str | None = None
+    email: str | None = None
+    billing_address: str | None = None
+    shipping_address: str | None = None
+    city: str | None = None
+    state: str | None = None
+    country: str | None = None
+    pincode: str | None = None
     tax_id: str | None = None
-    credit_limit: float = 0.0
+    pan: str | None = None
+    credit_limit: float = 0
     payment_terms_days: int = 0
-    opening_balance: float = 0.0
+    opening_balance: float = 0
+    notes: str | None = None
 
 
 class PartyUpdate(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+
+    name: str
     party_type: PartyType
+    phone: str | None = None
+    email: str | None = None
+    billing_address: str | None = None
+    shipping_address: str | None = None
+    city: str | None = None
+    state: str | None = None
+    country: str | None = None
+    pincode: str | None = None
     tax_id: str | None = None
-    credit_limit: float = 0.0
+    pan: str | None = None
+    credit_limit: float = 0
     payment_terms_days: int = 0
+    opening_balance: float = 0
+    notes: str | None = None
 
 
 class PartyRead(PartyCreate):
+
     id: int
-    name: str
-    party_type: PartyType
-    tax_id: str | None = None
-    credit_limit: float
-    payment_terms_days: int
-    opening_balance: float
 
     model_config = ConfigDict(from_attributes=True)
 

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}
+Purchase Bills
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/purchase-bills.css">
+{% endblock %}
+
+{% block content %}
+<header class="topbar">
+  <div>
+    <p class="eyebrow">Purchases & Payables</p>
+    <h2>Purchase Bills</h2>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-secondary" id="exportBtn" type="button">
+      <i data-lucide="download"></i>
+      <span>Export</span>
+    </button>
+    <button class="btn btn-primary" id="newPurchaseBillBtn" type="button">
+      <i data-lucide="plus"></i>
+      <span>New Purchase Bill</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero-card">
+  <div>
+    <p class="eyebrow">Payables overview</p>
+    <h3 id="heroTitle">Purchase bill pipeline</h3>
+    <p id="heroSubtitle">Track supplier bills, due dates, and payment milestones in one place.</p>
+  </div>
+  <div class="hero-metrics" id="summaryCards"></div>
+</section>
+
+<section class="panel">
+  <div class="toolbar">
+    <div class="search-box">
+      <i data-lucide="search"></i>
+      <input id="searchInput" type="search" placeholder="Search bill number, supplier, status" />
+    </div>
+
+    <div class="filters">
+      <label class="field">
+        <span>Status</span>
+        <select id="statusFilter">
+          <option value="all">All statuses</option>
+          <option value="draft">Draft</option>
+          <option value="posted">Posted</option>
+          <option value="canceled">Canceled</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Supplier</span>
+        <select id="supplierFilter">
+          <option value="all">All suppliers</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>From</span>
+        <input id="fromDate" type="date" />
+      </label>
+
+      <label class="field">
+        <span>To</span>
+        <input id="toDate" type="date" />
+      </label>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="purchase-bill-table">
+      <thead>
+        <tr>
+          <th><input id="selectAllRows" type="checkbox" /></th>
+          <th data-sort="id">Purchase Bill No</th>
+          <th data-sort="supplier">Supplier</th>
+          <th data-sort="bill_date">Bill Date</th>
+          <th data-sort="due_date">Due Date</th>
+          <th data-sort="grand_total">Amount</th>
+          <th>Status</th>
+          <th>Payment Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="purchaseBillTableBody"></tbody>
+    </table>
+  </div>
+
+  <div id="loadingState" class="state state-loading" hidden>
+    <div class="spinner"></div>
+    <p>Loading purchase bills…</p>
+  </div>
+
+  <div id="emptyState" class="state" hidden>
+    <i data-lucide="file-x"></i>
+    <h4>No purchase bills found</h4>
+    <p>Try changing your filters or create a new purchase bill.</p>
+  </div>
+
+  <div class="pagination-row">
+    <div id="selectionSummary" class="selection-summary">0 selected</div>
+    <div class="pagination-controls">
+      <button class="btn btn-secondary" id="prevPage" type="button">Previous</button>
+      <span id="pageInfo">Page 1</span>
+      <button class="btn btn-secondary" id="nextPage" type="button">Next</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/purchase-bills.js"></script>
+{% endblock %}

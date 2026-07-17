@@ -10,13 +10,15 @@
   --danger: #ef4444;
   --shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
 }
-
+[hidden] {
+    display: none !important;
+}
 * { box-sizing: border-box; }
 body { margin: 0; font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--text); background: var(--bg); }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 
-.app-shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }
+.app-shell { grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }
 .sidebar { background: #0f172a; color: #e2e8f0; padding: 1.25rem 1rem; }
 .brand-block { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.4rem; }
 .brand-mark { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg, var(--primary), #38bdf8); color: white; }
@@ -65,7 +67,7 @@ button { cursor: pointer; }
 .drawer { width: min(460px, 100%); background: white; height: 100%; overflow-y: auto; box-shadow: -20px 0 40px rgba(15, 23, 42, 0.2); }
 .drawer-header, .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.1rem; border-bottom: 1px solid var(--border); }
 .icon-btn { border: 0; width: 40px; height: 40px; border-radius: 10px; background: #f8fafc; }
-.drawer-tabs { display: flex; gap: 0.4rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.drawer-tabs { display: flex; gap: 0.4rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); flex-wrap:wrap;overflow:visible;}
 .tab-btn { border: 0; background: transparent; padding: 0.5rem 0.7rem; border-radius: 999px; color: var(--muted); }
 .tab-btn.is-active { background: var(--primary-soft, #eff6ff); color: var(--primary); }
 .drawer-content { padding: 1rem 1.1rem 1.5rem; display: grid; gap: 1rem; }
@@ -82,6 +84,90 @@ button { cursor: pointer; }
 .form-section h4 { margin: 0 0 0.8rem; font-size: 0.98rem; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 0.7rem; }
+
+.drawer-summary{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin-bottom:20px;
+}
+
+.summary-box{
+    background:#f8fafc;
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px;
+}
+
+.summary-box span{
+    display:block;
+    color:var(--muted);
+    font-size:.8rem;
+}
+
+.summary-box strong{
+    font-size:1.4rem;
+}
+
+.drawer-toolbar{
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:18px;
+}
+
+.invoice-history{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+
+.invoice-card{
+
+    border:1px solid var(--border);
+
+    border-radius:16px;
+
+    padding:16px;
+
+    background:white;
+
+}
+
+.invoice-card-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:10px;
+
+}
+
+.invoice-meta{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    margin-bottom:14px;
+
+    color:var(--muted);
+
+}
+
+.invoice-actions{
+
+    display:flex;
+
+    gap:10px;
+
+}
+.modal-backdrop[hidden],
+.drawer-backdrop[hidden] {
+    display: none !important;
+}
 
 @media (max-width: 1100px) {
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

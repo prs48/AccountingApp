@@ -5,8 +5,6 @@
 }
 
 .items-header { display:flex; align-items:center; justify-content:space-between; padding:1rem 0; }
-.page-title { font-size:1.25rem; font-weight:600; }
-.page-actions button { margin-left:.5rem; }
 
 .btn-danger{
     color:#dc2626;
@@ -16,7 +14,12 @@
     background:#fee2e2;
     color:#b91c1c;
 }
-
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.topbar h2 { margin: 0.2rem 0 0; font-size: 1.45rem; }
+.topbar-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+.btn { border: 0; border-radius: 12px; padding: 0.72rem 0.95rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; font-weight: 600; text-decoration: none; }
+.btn-primary { background: var(--primary); color: white; }
+.btn-secondary { background: var(--panel); color: var(--text); border: 1px solid var(--border); }
 .inventory-dashboard .kpis { display:flex; gap:1rem; margin-bottom:1rem; }
 .kpi-card { flex:1; background:var(--kpi-bg); padding:1rem; border-radius:8px; box-shadow:var(--card-shadow); }
 .kpi-label { color:var(--muted); font-size:.9rem }
@@ -26,6 +29,15 @@
 .toolbar-left { display:flex; gap:.5rem; align-items:center; }
 #searchInput { padding:.5rem .75rem; border-radius:6px; border:1px solid #e5e7eb; min-width:360px }
 #filterBtn { display:flex; align-items:center }
+/* ---------- Filters ---------- */
+.filter-panel{ margin-top:16px;    background:var(--surface);border:1px solid var(--border); border-radius:12px;padding:20px;}
+.filter-grid{ display:grid;    grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px;}
+.filter-group{display:flex;flex-direction:column; gap:8px;}
+.filter-group label{font-weight:600; font-size:.9rem;}
+.filter-group input,
+.filter-group select{padding:10px 12px;border:1px solid var(--border);border-radius:8px;}
+.filter-actions{display:flex; justify-content:flex-end; gap:12px; margin-top:20px;
+}
 
 .table-wrap { overflow:auto; border:1px solid #e6e7eb; border-radius:8px; background:#fff }
 .data-grid { width:100%; border-collapse:collapse; min-width:1200px }

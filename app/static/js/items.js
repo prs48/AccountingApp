@@ -12,6 +12,13 @@
     selected: new Set(),
   };
 
+  state.filters = {
+    category: "",
+    gst: "",
+    unit: "",
+    stock: ""
+};
+
   let editingItemId = null;
   let currentItem = null;
 
@@ -37,6 +44,7 @@
     itemForm: document.getElementById('itemForm'),
     itemDrawer: document.getElementById('itemDrawer'),
     drawerClose: document.getElementById('drawerClose'),
+    filterBtn: document.getElementById("filterBtn"),
   };
 
   async function fetchJSON(url, opts={}){
@@ -203,7 +211,7 @@
   } catch(err){
       console.error(err);
       // alert('Save failed');
-      showToast("Failed to save item","error");
+      App.toast.error("Failed to save item");
   }
   }
 
@@ -226,7 +234,7 @@
     } catch (err) {
         console.error(err);
         // alert("Delete failed");
-        showToast("Failed to delete item", "error");
+        App.toast.error("Failed to delete item");
     }
 }
 
@@ -255,55 +263,46 @@ function duplicateCurrentItem() {
     els.itemForm.hsn.value = currentItem.hsn || "";
     els.itemForm.image_url.value = currentItem.image_url || "";
     els.itemForm.notes.value = currentItem.notes || "";
-}
-
-  async function importItems(e){
-
-    const file = e.target.files[0];
-
-    if(!file) return;
-
-    const formData = new FormData();
-
-    formData.append("file", file);
-
-    try{
-
-        await fetch(`${ENDPOINT}/import`,{
-            method:"POST",
-            body:formData
-        });
-
-        showToast("Items imported successfully","success");
-
-        loadItems();
-
-    }catch(err){
-
-        console.error(err);
-
-        showToast("Import failed","error");
-
-    }
-
-    e.target.value = "";
 
 }
 
-const response = await fetch(`${ENDPOINT}/import`,{
-    method:"POST",
-    body:formData
-});
+//   async function importItems(e){
+//     const file = e.target.files[0];
+//     if(!file) return;
+//     const formData = new FormData();
+//     formData.append("file", file);
+//     try{
+//         await fetch(`${ENDPOINT}/import`,{
+//             method:"POST",
+//             body:formData
+//         });
+//         App.toast.success("Items imported successfully");
+//         loadItems();
+//     }catch(err){
+//         console.error(err);
+//         App.toast.error("Import failed");
+//     }
+//     e.target.value = "";
 
-const result = await response.json();
+// }
 
-showToast(
-    `${result.imported} items imported successfully`,
-    "success"
-);
+// const response = await fetch(`${ENDPOINT}/import`,{
+//     method:"POST",
+//     body:formData
+// });
 
-loadItems();
+// const result = await response.json();
 
+// showToast(
+//     `${result.imported} items imported successfully`,
+//     "success"
+// );
+
+// loadItems();
+
+  function importItems() {
+      App.toast.info("Import feature is coming soon!");
+  }
   // import/export
   function exportCSV(){
     const rows = [['Name','SKU','Barcode','HSN','Category','Available','Reserved','Unit','Purchase Price','Sales Price','GST','Status']];
@@ -316,6 +315,90 @@ loadItems();
     const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='items-export.csv'; a.click(); URL.revokeObjectURL(url);
   }
 
+  
+function printBarcode() {
+    console.log("Print barcode clicked");
+    if (!currentItem) {
+        App.toast.error("No item selected");
+        return;
+    }
+
+    const win = window.open("", "_blank", "width=500,height=400");
+
+    win.document.write(`
+        <html>
+        <head>
+            <title>Barcode</title>
+
+            <style>
+
+                body{
+                    font-family:Arial,sans-serif;
+                    text-align:center;
+                    padding:30px;
+                }
+
+                h2{
+                    margin-bottom:10px;
+                }
+
+                .sku{
+                    font-size:18px;
+                    margin-bottom:25px;
+                }
+
+                .barcode{
+
+                    font-family:monospace;
+
+                    font-size:44px;
+
+                    letter-spacing:4px;
+
+                    margin:25px 0;
+
+                }
+
+                .price{
+
+                    font-size:24px;
+
+                    font-weight:bold;
+
+                }
+
+            </style>
+
+        </head>
+
+        <body>
+
+            <h2>${currentItem.name}</h2>
+
+            <div class="sku">${currentItem.sku}</div>
+
+            <div class="barcode">
+                *${currentItem.sku}*
+            </div>
+
+            <div class="price">
+                ₹${Number(currentItem.sales_price).toFixed(2)}
+            </div>
+
+            <script>
+                window.onload = function(){
+                    window.print();
+                }
+            <\/script>
+
+        </body>
+
+        </html>
+    `);
+
+    win.document.close();
+
+}
   async function init(){
     loadKPIs();
     await loadItems();
@@ -326,6 +409,10 @@ loadItems();
       if(state.sortBy===key) state.sortDir = state.sortDir==='asc'?'desc':'asc'; else state.sortBy=key, state.sortDir='asc';
       loadItems();
     }));
+
+    els.filterBtn.addEventListener("click", () => {
+    const panel = document.getElementById("filterPanel");
+    panel.hidden = !panel.hidden;});
 
     els.prevPage.addEventListener('click', ()=>{ if(state.page>1){ state.page--; loadItems(); }});
     els.nextPage.addEventListener('click', ()=>{ state.page++; loadItems(); });
@@ -342,9 +429,10 @@ loadItems();
     els.drawerClose.addEventListener('click', closeDrawer);
     els.importBtn.addEventListener("click", () => {document.getElementById("importFile").click();});
     document.getElementById("drawerDuplicate").addEventListener("click", duplicateCurrentItem);
-    document.getElementById("drawerEdit").addEventListener("click", () => {if (currentItem) { openEditModal(currentItem);  }
+    document.getElementById("drawerEdit").addEventListener("click", () => {if (currentItem) { openEditModal(currentItem);  }});
     document.getElementById("importFile").addEventListener("change", importItems);
-});
+    document.getElementById("drawerBarcode").addEventListener("click", printBarcode);
+
 
     // drawer tabs
     document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click', (e)=>{
@@ -354,6 +442,9 @@ loadItems();
       document.querySelector(`.tab-panel[data-panel="${btn.dataset.tab}"]`).classList.add('active');
       
     }));
+    if (window.lucide) {
+    window.lucide.createIcons();
+}
   }
 
   function debounce(fn,ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; }
@@ -361,3 +452,4 @@ loadItems();
   // init on DOM ready
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+

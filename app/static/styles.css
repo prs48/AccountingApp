@@ -37,7 +37,7 @@
 
 body {
   margin: 0;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: var(--ink);
   background:
     radial-gradient(circle at 15% 10%, rgba(20, 184, 166, 0.16), transparent 26%),

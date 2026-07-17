@@ -52,10 +52,6 @@ def frontend_login() -> FileResponse:
 	return FileResponse(STATIC_DIR / "login.html")
 
 
-# @app.get("/dashboard", include_in_schema=False)
-# def frontend_dashboard() -> FileResponse:
-# 	return FileResponse(STATIC_DIR / "dashboard.html")
-
 @app.get("/dashboard", include_in_schema=False)
 def frontend_dashboard(request: Request):
     return templates.TemplateResponse(
@@ -75,21 +71,63 @@ def frontend_dashboard(request: Request):
     )
 
 @app.get("/invoice-list", include_in_schema=False)
-def frontend_invoices() -> FileResponse:
-	return FileResponse(STATIC_DIR / "invoices.html")
-
+def frontend_dashboard(request: Request):
+    return templates.TemplateResponse(
+        "invoices.html",
+        {
+            "request": request
+        }
+    )
 
 @app.get("/invoice-create", include_in_schema=False)
-def frontend_invoice_create() -> FileResponse:
-	return FileResponse(STATIC_DIR / "invoice-form.html")
+def frontend_dashboard(request: Request):
+    return templates.TemplateResponse(
+        "invoice-form.html",
+        {
+            "request": request
+        }
+    )
+
+@app.get("/customers", include_in_schema=False)
+def frontend_dashboard(request: Request):
+    return templates.TemplateResponse(
+        "customers.html",
+        {
+            "request": request
+        }
+    )
+
+@app.get("/suppliers", include_in_schema=False)
+def frontend_dashboard(request: Request):
+    return templates.TemplateResponse(
+        "suppliers.html",
+        {
+            "request": request
+        }
+    )
+
+@app.get("/purchase-bills", include_in_schema=False)
+def frontend_purchase_bills(request: Request):
+    return templates.TemplateResponse(
+        "purchase-bills.html",
+        {
+            "request": request
+        }
+    )
+
+@app.get("/purchase-bill-create", include_in_schema=False)
+def frontend_purchase_bill_form(request: Request):
+    return templates.TemplateResponse(
+        "purchase-bill-form.html",
+        {
+            "request": request
+        }
+    )
 
 @app.get("/design-system", include_in_schema=False)
 def frontend_invoice_create() -> FileResponse:
 	return FileResponse(STATIC_DIR / "design-system.html")
 
-@app.get("/customers", include_in_schema=False)
-def frontend_customers() -> FileResponse:
-    return FileResponse(STATIC_DIR / "customers.html")
 
 
 @app.get("/dashboard/summary")
