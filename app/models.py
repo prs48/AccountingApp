@@ -1,7 +1,7 @@
 from datetime import date, datetime, timezone
 from enum import Enum
 
-from sqlalchemy import Date, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Date, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -72,6 +72,21 @@ class AccountType(str, Enum):
     EXPENSE = "expense"
 
 
+class LedgerEntryStatus(str, Enum):
+    DRAFT = "draft"
+    POSTED = "posted"
+    CANCELED = "canceled"
+
+
+class LedgerVoucherType(str, Enum):
+    MANUAL = "manual"
+    ADJUSTMENT = "adjustment"
+    JOURNAL = "journal"
+    OPENING_BALANCE = "opening_balance"
+    RECEIPT = "receipt"
+    PAYMENT = "payment"
+
+
 class FinancialPeriodStatus(str, Enum):
     OPEN = "open"
     CLOSED = "closed"
@@ -138,12 +153,27 @@ class SalesOrder(Base):
     __tablename__ = "sales_orders"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    order_number: Mapped[str | None] = mapped_column(String(50), nullable=True, unique=True, index=True)
     party_id: Mapped[int] = mapped_column(ForeignKey("parties.id"), nullable=False)
     order_date: Mapped[date] = mapped_column(Date, default=date.today)
+    expected_delivery_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     status: Mapped[SalesOrderStatus] = mapped_column(SQLEnum(SalesOrderStatus), default=SalesOrderStatus.DRAFT)
+    workflow_status: Mapped[str] = mapped_column(String(30), default="draft")
+    sales_person: Mapped[str] = mapped_column(String(120), default="")
+    discount_amount: Mapped[float] = mapped_column(Float, default=0.0)
+    shipping_amount: Mapped[float] = mapped_column(Float, default=0.0)
+    terms_conditions: Mapped[str] = mapped_column(Text, default="")
+    remarks: Mapped[str] = mapped_column(Text, default="")
     subtotal: Mapped[float] = mapped_column(Float, default=0.0)
     tax_total: Mapped[float] = mapped_column(Float, default=0.0)
     grand_total: Mapped[float] = mapped_column(Float, default=0.0)
+    created_by: Mapped[str] = mapped_column(String(120), default="system")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False)
+    deleted_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     party: Mapped[Party] = relationship("Party")
     lines: Mapped[list["SalesOrderLine"]] = relationship(
@@ -170,12 +200,27 @@ class Quotation(Base):
     __tablename__ = "quotations"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    quotation_number: Mapped[str | None] = mapped_column(String(50), nullable=True, unique=True, index=True)
     party_id: Mapped[int] = mapped_column(ForeignKey("parties.id"), nullable=False)
     quote_date: Mapped[date] = mapped_column(Date, default=date.today)
+    expiry_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     status: Mapped[QuotationStatus] = mapped_column(SQLEnum(QuotationStatus), default=QuotationStatus.APPROVED)
+    workflow_status: Mapped[str] = mapped_column(String(30), default="draft")
+    sales_person: Mapped[str] = mapped_column(String(120), default="")
+    discount_amount: Mapped[float] = mapped_column(Float, default=0.0)
+    shipping_amount: Mapped[float] = mapped_column(Float, default=0.0)
+    terms_conditions: Mapped[str] = mapped_column(Text, default="")
+    remarks: Mapped[str] = mapped_column(Text, default="")
     subtotal: Mapped[float] = mapped_column(Float, default=0.0)
     tax_total: Mapped[float] = mapped_column(Float, default=0.0)
     grand_total: Mapped[float] = mapped_column(Float, default=0.0)
+    created_by: Mapped[str] = mapped_column(String(120), default="system")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False)
+    deleted_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     party: Mapped[Party] = relationship("Party")
     lines: Mapped[list["QuotationLine"]] = relationship(
@@ -202,6 +247,7 @@ class Invoice(Base):
     __tablename__ = "invoices"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    invoice_number: Mapped[str | None] = mapped_column(String(50), nullable=True, unique=True, index=True)
     party_id: Mapped[int] = mapped_column(ForeignKey("parties.id"), nullable=False)
     sales_order_id: Mapped[int | None] = mapped_column(ForeignKey("sales_orders.id"), nullable=True)
     invoice_date: Mapped[date] = mapped_column(Date, default=date.today)
@@ -236,14 +282,25 @@ class SalesReturn(Base):
     __tablename__ = "sales_returns"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    return_number: Mapped[str | None] = mapped_column(String(50), nullable=True, unique=True, index=True)
     party_id: Mapped[int] = mapped_column(ForeignKey("parties.id"), nullable=False)
     invoice_id: Mapped[int] = mapped_column(ForeignKey("invoices.id"), nullable=False)
     return_date: Mapped[date] = mapped_column(Date, default=date.today)
     status: Mapped[SalesReturnStatus] = mapped_column(SQLEnum(SalesReturnStatus), default=SalesReturnStatus.POSTED)
+    workflow_status: Mapped[str] = mapped_column(String(30), default="pending")
+    reason: Mapped[str] = mapped_column(String(200), default="")
+    remarks: Mapped[str] = mapped_column(Text, default="")
+    refund_amount: Mapped[float] = mapped_column(Float, default=0.0)
     subtotal: Mapped[float] = mapped_column(Float, default=0.0)
     tax_total: Mapped[float] = mapped_column(Float, default=0.0)
     grand_total: Mapped[float] = mapped_column(Float, default=0.0)
+    created_by: Mapped[str] = mapped_column(String(120), default="system")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False)
+    deleted_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     party: Mapped[Party] = relationship("Party")
     invoice: Mapped[Invoice] = relationship("Invoice")
@@ -273,13 +330,30 @@ class DeliveryNote(Base):
     __tablename__ = "delivery_notes"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    delivery_number: Mapped[str | None] = mapped_column(String(50), nullable=True, unique=True, index=True)
     party_id: Mapped[int] = mapped_column(ForeignKey("parties.id"), nullable=False)
     sales_order_id: Mapped[int] = mapped_column(ForeignKey("sales_orders.id"), nullable=False)
     delivery_date: Mapped[date] = mapped_column(Date, default=date.today)
+    dispatch_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    expected_delivery_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    delivered_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     status: Mapped[DeliveryStatus] = mapped_column(SQLEnum(DeliveryStatus), default=DeliveryStatus.POSTED)
+    workflow_status: Mapped[str] = mapped_column(String(30), default="draft")
+    carrier: Mapped[str] = mapped_column(String(120), default="")
+    vehicle_number: Mapped[str] = mapped_column(String(80), default="")
+    tracking_number: Mapped[str] = mapped_column(String(120), default="")
+    delivery_address: Mapped[str] = mapped_column(Text, default="")
+    remarks: Mapped[str] = mapped_column(Text, default="")
+    created_by: Mapped[str] = mapped_column(String(120), default="system")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False)
+    deleted_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     party: Mapped[Party] = relationship("Party")
+    sales_order: Mapped[SalesOrder] = relationship("SalesOrder")
     lines: Mapped[list["DeliveryNoteLine"]] = relationship(
         "DeliveryNoteLine", cascade="all, delete-orphan", back_populates="delivery_note"
     )
@@ -293,6 +367,9 @@ class DeliveryNoteLine(Base):
     sales_order_line_id: Mapped[int] = mapped_column(ForeignKey("sales_order_lines.id"), nullable=False)
     item_id: Mapped[int] = mapped_column(ForeignKey("items.id"), nullable=False)
     qty: Mapped[float] = mapped_column(Float, nullable=False)
+    unit_price: Mapped[float] = mapped_column(Float, default=0.0)
+    tax_rate: Mapped[float] = mapped_column(Float, default=0.0)
+    line_total: Mapped[float] = mapped_column(Float, default=0.0)
 
     delivery_note: Mapped[DeliveryNote] = relationship("DeliveryNote", back_populates="lines")
     sales_order_line: Mapped[SalesOrderLine] = relationship("SalesOrderLine")
@@ -317,14 +394,23 @@ class Payment(Base):
     __tablename__ = "payments"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    payment_number: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True, unique=True)
     party_id: Mapped[int] = mapped_column(ForeignKey("parties.id"), nullable=False)
     payment_type: Mapped[PaymentType] = mapped_column(SQLEnum(PaymentType), nullable=False)
     amount: Mapped[float] = mapped_column(Float, nullable=False)
     payment_date: Mapped[date] = mapped_column(Date, default=date.today)
     payment_mode: Mapped[str] = mapped_column(String(50), default="cash")
     reference: Mapped[str] = mapped_column(String(100), default="")
+    status: Mapped[str] = mapped_column(String(30), default="pending")
+    remarks: Mapped[str] = mapped_column(Text, default="")
     unapplied_amount: Mapped[float] = mapped_column(Float, default=0.0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_by: Mapped[str] = mapped_column(String(120), default="system")
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    updated_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    is_deleted: Mapped[bool] = mapped_column(default=False)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    deleted_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
 
     party: Mapped[Party] = relationship("Party")
     allocations: Mapped[list["PaymentAllocation"]] = relationship(
@@ -384,16 +470,27 @@ class PurchaseReturn(Base):
     __tablename__ = "purchase_returns"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    return_number: Mapped[str | None] = mapped_column(String(50), nullable=True, unique=True, index=True)
     party_id: Mapped[int] = mapped_column(ForeignKey("parties.id"), nullable=False)
     purchase_bill_id: Mapped[int] = mapped_column(ForeignKey("purchase_bills.id"), nullable=False)
     return_date: Mapped[date] = mapped_column(Date, default=date.today)
     status: Mapped[PurchaseReturnStatus] = mapped_column(
         SQLEnum(PurchaseReturnStatus), default=PurchaseReturnStatus.POSTED
     )
+    workflow_status: Mapped[str] = mapped_column(String(30), default="pending")
+    reason: Mapped[str] = mapped_column(String(200), default="")
+    remarks: Mapped[str] = mapped_column(Text, default="")
+    return_amount: Mapped[float] = mapped_column(Float, default=0.0)
     subtotal: Mapped[float] = mapped_column(Float, default=0.0)
     tax_total: Mapped[float] = mapped_column(Float, default=0.0)
     grand_total: Mapped[float] = mapped_column(Float, default=0.0)
+    created_by: Mapped[str] = mapped_column(String(120), default="system")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False)
+    deleted_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     party: Mapped[Party] = relationship("Party")
     purchase_bill: Mapped[PurchaseBill] = relationship("PurchaseBill")
@@ -429,6 +526,35 @@ class PaymentBillAllocation(Base):
 
     payment: Mapped[Payment] = relationship("Payment", back_populates="bill_allocations")
     purchase_bill: Mapped[PurchaseBill] = relationship("PurchaseBill")
+
+
+class LedgerEntry(Base):
+    __tablename__ = "ledger_entries"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    voucher_number: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
+    transaction_date: Mapped[date] = mapped_column(Date, default=date.today)
+    posting_date: Mapped[date] = mapped_column(Date, default=date.today)
+    account_id: Mapped[int | None] = mapped_column(ForeignKey("accounts.id"), nullable=True)
+    account_name: Mapped[str] = mapped_column(String(160), default="")
+    description: Mapped[str] = mapped_column(Text, default="")
+    debit: Mapped[float] = mapped_column(Float, default=0.0)
+    credit: Mapped[float] = mapped_column(Float, default=0.0)
+    balance: Mapped[float] = mapped_column(Float, default=0.0)
+    reference: Mapped[str] = mapped_column(String(120), default="")
+    voucher_type: Mapped[LedgerVoucherType] = mapped_column(SQLEnum(LedgerVoucherType), default=LedgerVoucherType.MANUAL)
+    status: Mapped[LedgerEntryStatus] = mapped_column(SQLEnum(LedgerEntryStatus), default=LedgerEntryStatus.POSTED)
+    source_module: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    source_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_by: Mapped[str] = mapped_column(String(120), default="system")
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    updated_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    deleted_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+
+    account: Mapped[Account | None] = relationship("Account")
 
 
 class Account(Base):
@@ -483,3 +609,37 @@ class FinancialPeriod(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     reopen_reason: Mapped[str | None] = mapped_column(String(250), nullable=True)
+
+
+class EnterpriseSettings(Base):
+    __tablename__ = "enterprise_settings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    general_settings: Mapped[str] = mapped_column(Text, default="{}")
+    company_settings: Mapped[str] = mapped_column(Text, default="{}")
+    sales_settings: Mapped[str] = mapped_column(Text, default="{}")
+    purchase_settings: Mapped[str] = mapped_column(Text, default="{}")
+    inventory_settings: Mapped[str] = mapped_column(Text, default="{}")
+    accounting_settings: Mapped[str] = mapped_column(Text, default="{}")
+    tax_settings: Mapped[str] = mapped_column(Text, default="{}")
+    payment_settings: Mapped[str] = mapped_column(Text, default="{}")
+    email_settings: Mapped[str] = mapped_column(Text, default="{}")
+    security_settings: Mapped[str] = mapped_column(Text, default="{}")
+    users_permissions_settings: Mapped[str] = mapped_column(Text, default="{}")
+    backup_settings: Mapped[str] = mapped_column(Text, default="{}")
+    audit_settings: Mapped[str] = mapped_column(Text, default="{}")
+    created_by: Mapped[str] = mapped_column(String(120), default="system")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class SettingsAuditLog(Base):
+    __tablename__ = "settings_audit_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    section: Mapped[str] = mapped_column(String(80), index=True)
+    action: Mapped[str] = mapped_column(String(40), default="updated")
+    actor: Mapped[str] = mapped_column(String(120), default="system")
+    details: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))

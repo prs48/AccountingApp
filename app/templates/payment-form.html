@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}
+Create Payment
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/payment-form.css">
+{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Finance & Cash Flow</p>
+    <h2>Create Payment</h2>
+    <p class="subtle">Create and validate payment transactions before posting.</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn btn-secondary" href="/payments">Back</a>
+    <button class="btn btn-secondary" id="saveDraftBtn" type="button">Save Draft</button>
+    <button class="btn btn-primary" id="submitBtn" type="button">Submit</button>
+  </div>
+</header>
+
+<section class="workspace-grid">
+  <section class="panel card-block">
+    <div class="section-header">
+      <div>
+        <p class="eyebrow">Payment Details</p>
+        <h3>Transaction information</h3>
+      </div>
+    </div>
+
+    <form id="paymentCreateForm" class="form-grid">
+      <label class="field">
+        <span>Party</span>
+        <select id="partySelect" required></select>
+      </label>
+      <label class="field">
+        <span>Party Type</span>
+        <select id="partyTypeSelect" required>
+          <option value="customer">Customer</option>
+          <option value="supplier">Supplier</option>
+          <option value="both">Both</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Payment Type</span>
+        <select id="paymentTypeSelect" required>
+          <option value="receipt">Receipt</option>
+          <option value="payment">Payment</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Amount</span>
+        <input id="amountInput" type="number" min="0.01" step="0.01" required />
+      </label>
+      <label class="field">
+        <span>Payment Method</span>
+        <select id="paymentMethodSelect" required>
+          <option value="cash">Cash</option>
+          <option value="bank_transfer">Bank Transfer</option>
+          <option value="cheque">Cheque</option>
+          <option value="upi">UPI</option>
+          <option value="card">Card</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Reference Number</span>
+        <input id="referenceInput" />
+      </label>
+      <label class="field">
+        <span>Transaction Date</span>
+        <input id="paymentDateInput" type="date" required />
+      </label>
+      <label class="field">
+        <span>Status</span>
+        <select id="statusSelect" required>
+          <option value="pending">Pending</option>
+          <option value="completed">Completed</option>
+          <option value="failed">Failed</option>
+          <option value="canceled">Canceled</option>
+        </select>
+      </label>
+      <label class="field field-wide">
+        <span>Remarks</span>
+        <textarea id="remarksInput" rows="4" placeholder="Optional payment remarks"></textarea>
+      </label>
+    </form>
+
+    <div id="messageBox" class="message" hidden></div>
+  </section>
+
+  <aside class="panel summary-card">
+    <p class="eyebrow">Summary</p>
+    <h3>Payment Preview</h3>
+    <div class="summary-row"><span>Party</span><strong id="previewParty">—</strong></div>
+    <div class="summary-row"><span>Type</span><strong id="previewType">—</strong></div>
+    <div class="summary-row"><span>Method</span><strong id="previewMethod">—</strong></div>
+    <div class="summary-row total"><span>Amount</span><strong id="previewAmount">₹0.00</strong></div>
+  </aside>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/payment-form.js"></script>
+{% endblock %}

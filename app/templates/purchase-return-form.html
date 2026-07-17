@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}
+Purchase Return Form
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/purchase-return-form.css">
+{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Purchase Reverse Flow</p>
+    <h2 id="pageTitle">Create Purchase Return</h2>
+    <p class="subtle">Capture returned items against an original purchase bill and compute return amount.</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn btn-secondary" href="/purchase-returns-list">Back</a>
+    <button class="btn btn-secondary" id="saveDraftBtn" type="button">Save Draft</button>
+    <button class="btn btn-primary" id="submitBtn" type="button">Save Purchase Return</button>
+  </div>
+</header>
+
+<section class="workspace-grid">
+  <div class="content-column">
+    <section class="panel card-block">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Return Header</p>
+          <h3>Return details</h3>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Supplier</span>
+          <select id="partySelect" required></select>
+        </label>
+        <label class="field">
+          <span>Original Purchase Bill</span>
+          <select id="billSelect" required></select>
+        </label>
+        <label class="field">
+          <span>Return Date</span>
+          <input id="returnDateInput" type="date" required />
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select id="statusInput" required>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="credited">Credited</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Reason</span>
+          <input id="reasonInput" placeholder="Reason for return" maxlength="200" />
+        </label>
+        <label class="field field-wide">
+          <span>Remarks</span>
+          <textarea id="remarksInput" rows="3" placeholder="Internal notes for this return"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel card-block">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Items</p>
+          <h3>Returned items</h3>
+        </div>
+        <button class="btn btn-secondary" id="addLineBtn" type="button">Add line</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="return-lines-table">
+          <thead>
+            <tr>
+              <th>Bill Line</th>
+              <th>Billed Qty</th>
+              <th>Return Qty</th>
+              <th>Unit Price</th>
+              <th>Tax %</th>
+              <th>Line Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="lineItemsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="messageBox" class="message" hidden></div>
+  </div>
+
+  <aside class="panel summary-card">
+    <p class="eyebrow">Summary</p>
+    <h3>Return Totals</h3>
+    <div class="summary-row"><span>Subtotal</span><strong id="subtotalValue">Rs 0.00</strong></div>
+    <div class="summary-row"><span>Tax</span><strong id="taxValue">Rs 0.00</strong></div>
+    <div class="summary-row total"><span>Return Amount</span><strong id="returnValue">Rs 0.00</strong></div>
+  </aside>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/purchase-return-form.js"></script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}
+Ledger Detail
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/ledger.css">
+{% endblock %}
+
+{% block content %}
+<header class="topbar">
+  <div>
+    <p class="eyebrow">Finance & Accounting</p>
+    <h2>Ledger Detail</h2>
+  </div>
+  <div class="topbar-actions">
+    <a class="btn btn-secondary" href="/ledger"><i data-lucide="arrow-left"></i><span>Back to Ledger</span></a>
+  </div>
+</header>
+
+<section class="panel">
+  <div id="ledgerDetailState" class="state state-loading">
+    <div class="spinner"></div>
+    <p>Loading ledger detail…</p>
+  </div>
+  <div id="ledgerDetailContainer" class="detail-grid" hidden></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/ledger.js"></script>
+{% endblock %}

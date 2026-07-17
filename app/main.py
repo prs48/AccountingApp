@@ -12,18 +12,24 @@ from app.db import Base, engine, get_db
 from app.routers import (
     auth,
 	company_profile,
+    delivery,
     deliveries,
 	financial_periods,
 	health,
 	invoices,
 	items,
 	ledger,
+    payment,
 	parties,
 	payments,
 	purchase_bills,
+    purchase_return,
 	purchase_returns,
-	quotations,
+    quotation,
 	reports,
+    settings,
+    sales_return,
+    sales_order,
 	sales_returns,
 	sales_orders,
 	stock,
@@ -38,6 +44,22 @@ TEMPLATES_DIR = BASE_DIR / "templates"
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
 
 Base.metadata.create_all(bind=engine)
+
+from app.services import backfill_invoice_numbers, delivery_service, payment_service, purchase_return_service, quotation_service, sales_order_service, sales_return_service, settings_service
+from app.db import SessionLocal
+
+_startup_db = SessionLocal()
+try:
+    delivery_service.ensure_delivery_columns(_startup_db)
+    payment_service.ensure_payment_columns(_startup_db)
+    quotation_service.ensure_quotation_columns(_startup_db)
+    sales_order_service.ensure_sales_order_columns(_startup_db)
+    sales_return_service.ensure_sales_return_columns(_startup_db)
+    purchase_return_service.ensure_purchase_return_columns(_startup_db)
+    settings_service.ensure_settings_tables(_startup_db)
+    backfill_invoice_numbers(_startup_db)
+finally:
+    _startup_db.close()
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
@@ -65,6 +87,15 @@ def frontend_dashboard(request: Request):
 def frontend_dashboard(request: Request):
     return templates.TemplateResponse(
         "items.html",
+        {
+            "request": request
+        }
+    )
+
+@app.get("/stock", include_in_schema=False)
+def frontend_stock(request: Request):
+    return templates.TemplateResponse(
+        "stock.html",
         {
             "request": request
         }
@@ -119,6 +150,152 @@ def frontend_purchase_bills(request: Request):
 def frontend_purchase_bill_form(request: Request):
     return templates.TemplateResponse(
         "purchase-bill-form.html",
+        {
+            "request": request
+        }
+    )
+
+@app.get("/payments", include_in_schema=False)
+def frontend_payments(request: Request):
+    return templates.TemplateResponse(
+        "payments.html",
+        {
+            "request": request
+        }
+    )
+
+@app.get("/payment-create", include_in_schema=False)
+def frontend_payment_create(request: Request):
+    return templates.TemplateResponse(
+        "payment-form.html",
+        {
+            "request": request
+        }
+    )
+
+
+@app.get("/quotations", include_in_schema=False)
+def frontend_quotations(request: Request):
+    return templates.TemplateResponse(
+        "quotations.html",
+        {
+            "request": request
+        }
+    )
+
+
+@app.get("/quotation-create", include_in_schema=False)
+def frontend_quotation_create(request: Request):
+    return templates.TemplateResponse(
+        "quotation-form.html",
+        {
+            "request": request
+        }
+    )
+
+
+@app.get("/sales-orders-list", include_in_schema=False)
+def frontend_sales_orders(request: Request):
+    return templates.TemplateResponse(
+        "sales-orders.html",
+        {
+            "request": request
+        }
+    )
+
+
+@app.get("/sales-order-create", include_in_schema=False)
+def frontend_sales_order_create(request: Request):
+    return templates.TemplateResponse(
+        "sales-order-form.html",
+        {
+            "request": request
+        }
+    )
+
+
+@app.get("/deliveries-list", include_in_schema=False)
+def frontend_deliveries(request: Request):
+    return templates.TemplateResponse(
+        "deliveries.html",
+        {
+            "request": request
+        }
+    )
+
+
+@app.get("/delivery-create", include_in_schema=False)
+def frontend_delivery_create(request: Request):
+    return templates.TemplateResponse(
+        "delivery-form.html",
+        {
+            "request": request
+        }
+    )
+
+
+@app.get("/sales-returns-list", include_in_schema=False)
+def frontend_sales_returns(request: Request):
+    return templates.TemplateResponse(
+        "sales-returns.html",
+        {
+            "request": request
+        }
+    )
+
+
+@app.get("/sales-return-create", include_in_schema=False)
+def frontend_sales_return_create(request: Request):
+    return templates.TemplateResponse(
+        "sales-return-form.html",
+        {
+            "request": request
+        }
+    )
+
+
+@app.get("/purchase-returns-list", include_in_schema=False)
+def frontend_purchase_returns(request: Request):
+    return templates.TemplateResponse(
+        "purchase-returns.html",
+        {
+            "request": request
+        }
+    )
+
+
+@app.get("/purchase-return-create", include_in_schema=False)
+def frontend_purchase_return_create(request: Request):
+    return templates.TemplateResponse(
+        "purchase-return-form.html",
+        {
+            "request": request
+        }
+    )
+
+@app.get("/ledger", include_in_schema=False)
+def frontend_ledger(request: Request):
+    return templates.TemplateResponse(
+        "ledger.html",
+        {
+            "request": request
+        }
+    )
+
+@app.get("/ledger-detail", include_in_schema=False)
+def frontend_ledger_detail(request: Request):
+    return templates.TemplateResponse(
+        "ledger-detail.html",
+        {
+            "request": request
+        }
+    )
+
+
+@app.get("/settings", include_in_schema=False)
+def frontend_settings(request: Request):
+    return templates.TemplateResponse(
+        "settings.html",
         {
             "request": request
         }
@@ -244,8 +421,14 @@ app.include_router(invoices.router)
 app.include_router(sales_returns.router)
 app.include_router(stock.router)
 app.include_router(payments.router)
+app.include_router(payment.router)
+app.include_router(sales_order.router)
+app.include_router(delivery.router)
+app.include_router(sales_return.router)
 app.include_router(ledger.router)
 app.include_router(purchase_bills.router)
+app.include_router(purchase_return.router)
 app.include_router(purchase_returns.router)
-app.include_router(quotations.router)
+app.include_router(quotation.router)
 app.include_router(reports.router)
+app.include_router(settings.router)

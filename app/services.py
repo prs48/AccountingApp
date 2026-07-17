@@ -1,7 +1,7 @@
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import HTTPException
-from sqlalchemy import func
+from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
 from app import models
@@ -106,6 +106,46 @@ def _calculate_line_total(qty: float, unit_price: float, tax_rate: float) -> tup
     tax = net * (tax_rate / 100.0)
     total = net + tax
     return net, tax, total
+
+
+def ensure_invoice_columns(db: Session) -> None:
+    columns = {row[1] for row in db.execute(text("PRAGMA table_info(invoices)")).fetchall()}
+    if "invoice_number" not in columns:
+        db.execute(text("ALTER TABLE invoices ADD COLUMN invoice_number TEXT"))
+        db.commit()
+
+
+def _next_invoice_number(db: Session, invoice_date: date) -> str:
+    prefix = f"INV-{invoice_date.strftime('%Y%m%d')}-"
+    count = (
+        db.query(func.count(models.Invoice.id))
+        .filter(models.Invoice.invoice_number.like(f"{prefix}%"))
+        .scalar()
+        or 0
+    )
+    candidate = f"{prefix}{count + 1:03d}"
+    while db.query(models.Invoice).filter(models.Invoice.invoice_number == candidate).first():
+        count += 1
+        candidate = f"{prefix}{count + 1:03d}"
+    return candidate
+
+
+def backfill_invoice_numbers(db: Session) -> None:
+    ensure_invoice_columns(db)
+    missing = (
+        db.query(models.Invoice)
+        .filter(models.Invoice.invoice_number.is_(None))
+        .order_by(models.Invoice.invoice_date.asc(), models.Invoice.id.asc())
+        .all()
+    )
+    if not missing:
+        return
+
+    for invoice in missing:
+        invoice.invoice_number = _next_invoice_number(db, invoice.invoice_date)
+        db.add(invoice)
+
+    db.commit()
 
 
 def _get_or_create_account(
@@ -556,6 +596,7 @@ def convert_quotation_to_sales_order(db: Session, quotation_id: int) -> models.S
 
 
 def create_invoice(db: Session, payload: InvoiceCreate, skip_stock_movement: bool = False) -> models.Invoice:
+    ensure_invoice_columns(db)
     _ensure_period_open(db, payload.invoice_date)
 
     party = db.get(models.Party, payload.party_id)
@@ -565,6 +606,7 @@ def create_invoice(db: Session, payload: InvoiceCreate, skip_stock_movement: boo
     due_date = payload.invoice_date + timedelta(days=party.payment_terms_days)
 
     invoice = models.Invoice(
+        invoice_number=_next_invoice_number(db, payload.invoice_date),
         party_id=payload.party_id,
         sales_order_id=payload.sales_order_id,
         invoice_date=payload.invoice_date,

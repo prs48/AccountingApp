@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}
+Payments
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/payments.css">
+{% endblock %}
+
+{% block content %}
+<header class="topbar">
+  <div>
+    <p class="eyebrow">Finance & Cash Flow</p>
+    <h2>Payments</h2>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-secondary" id="exportBtn" type="button"><i data-lucide="download"></i><span>Export</span></button>
+    <a class="btn btn-secondary" href="/payment-create"><i data-lucide="file-plus-2"></i><span>Payment Form</span></a>
+    <button class="btn btn-primary" id="recordPaymentBtn" type="button"><i data-lucide="plus"></i><span>Record Payment</span></button>
+  </div>
+</header>
+
+<section class="kpi-grid">
+  <article class="kpi-card">
+    <span class="kpi-label">Total Receipts</span>
+    <strong id="kpiTotalReceipts">₹0.00</strong>
+    <p class="kpi-meta">Customer receipts recorded</p>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Total Payments</span>
+    <strong id="kpiTotalPayments">₹0.00</strong>
+    <p class="kpi-meta">Supplier payments recorded</p>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Pending Payments</span>
+    <strong id="kpiPendingPayments">0</strong>
+    <p class="kpi-meta">Awaiting completion</p>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Today's Transactions</span>
+    <strong id="kpiToday">0</strong>
+    <p class="kpi-meta">Payments posted today</p>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="toolbar">
+    <div class="search-box">
+      <i data-lucide="search"></i>
+      <input id="searchInput" type="search" placeholder="Search payment no, party, reference" />
+    </div>
+
+    <div class="filters">
+      <label class="field">
+        <span>From</span>
+        <input id="fromDate" type="date" />
+      </label>
+      <label class="field">
+        <span>To</span>
+        <input id="toDate" type="date" />
+      </label>
+      <label class="field">
+        <span>Party Type</span>
+        <select id="partyTypeFilter">
+          <option value="all">All</option>
+          <option value="customer">Customer</option>
+          <option value="supplier">Supplier</option>
+          <option value="both">Both</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Payment Type</span>
+        <select id="paymentTypeFilter">
+          <option value="all">All</option>
+          <option value="receipt">Receipt</option>
+          <option value="payment">Payment</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Payment Method</span>
+        <select id="paymentMethodFilter">
+          <option value="all">All</option>
+          <option value="cash">Cash</option>
+          <option value="bank_transfer">Bank Transfer</option>
+          <option value="cheque">Cheque</option>
+          <option value="upi">UPI</option>
+          <option value="card">Card</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Status</span>
+        <select id="statusFilter">
+          <option value="all">All</option>
+          <option value="pending">Pending</option>
+          <option value="completed">Completed</option>
+          <option value="failed">Failed</option>
+          <option value="canceled">Canceled</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="payments-table">
+      <thead>
+        <tr>
+          <th><input id="selectAllRows" type="checkbox" /></th>
+          <th data-sort="payment_number">Payment Number</th>
+          <th data-sort="payment_date">Date</th>
+          <th data-sort="party_name">Party Name</th>
+          <th data-sort="party_type">Party Type</th>
+          <th data-sort="payment_type">Payment Type</th>
+          <th data-sort="payment_method">Payment Method</th>
+          <th data-sort="reference_number">Reference Number</th>
+          <th data-sort="amount">Amount</th>
+          <th data-sort="status">Status</th>
+          <th data-sort="created_by">Created By</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="paymentsTableBody"></tbody>
+    </table>
+  </div>
+
+  <div id="loadingState" class="state state-loading" hidden>
+    <div class="spinner"></div>
+    <p>Loading payments…</p>
+  </div>
+
+  <div id="emptyState" class="state" hidden>
+    <i data-lucide="wallet-minimal"></i>
+    <h4>No payments found</h4>
+    <p>Change filters or record a new transaction.</p>
+  </div>
+
+  <div class="pagination-row">
+    <div id="selectionSummary" class="selection-summary">0 selected</div>
+    <div class="pagination-controls">
+      <button class="btn btn-secondary" id="prevPage" type="button">Previous</button>
+      <span id="pageInfo">Page 1</span>
+      <button class="btn btn-secondary" id="nextPage" type="button">Next</button>
+    </div>
+  </div>
+</section>
+
+<div id="paymentDrawer" class="drawer-backdrop" hidden>
+  <aside class="drawer">
+    <div class="drawer-header">
+      <div>
+        <p class="eyebrow">Payment Details</p>
+        <h3 id="drawerTitle">Payment</h3>
+      </div>
+      <button class="icon-btn" id="closeDrawerBtn" type="button" aria-label="Close drawer"><i data-lucide="x"></i></button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn is-active" data-tab="overview" type="button">Overview</button>
+      <button class="tab-btn" data-tab="allocations" type="button">Allocations</button>
+      <button class="tab-btn" data-tab="history" type="button">History</button>
+      <button class="tab-btn" data-tab="notes" type="button">Notes</button>
+    </div>
+
+    <div id="drawerContent" class="drawer-content"></div>
+  </aside>
+</div>
+
+<div id="paymentModal" class="modal-backdrop" hidden>
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <p class="eyebrow">Payment</p>
+        <h3 id="modalTitle">Record Payment</h3>
+      </div>
+      <button class="icon-btn" id="closeModalBtn" type="button" aria-label="Close modal"><i data-lucide="x"></i></button>
+    </div>
+
+    <form id="paymentForm" class="modal-form">
+      <input id="paymentIdInput" type="hidden" />
+      <div class="form-section">
+        <h4>Transaction</h4>
+        <div class="form-grid">
+          <label class="field">
+            <span>Party</span>
+            <select id="partyInput" required></select>
+          </label>
+          <label class="field">
+            <span>Party Type</span>
+            <select id="partyTypeInput" required>
+              <option value="customer">Customer</option>
+              <option value="supplier">Supplier</option>
+              <option value="both">Both</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Payment Type</span>
+            <select id="paymentTypeInput" required>
+              <option value="receipt">Receipt</option>
+              <option value="payment">Payment</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Amount</span>
+            <input id="amountInput" type="number" min="0.01" step="0.01" required />
+          </label>
+          <label class="field">
+            <span>Payment Method</span>
+            <select id="paymentMethodInput" required>
+              <option value="cash">Cash</option>
+              <option value="bank_transfer">Bank Transfer</option>
+              <option value="cheque">Cheque</option>
+              <option value="upi">UPI</option>
+              <option value="card">Card</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Reference Number</span>
+            <input id="referenceInput" />
+          </label>
+          <label class="field">
+            <span>Transaction Date</span>
+            <input id="paymentDateInput" type="date" required />
+          </label>
+          <label class="field">
+            <span>Status</span>
+            <select id="paymentStatusInput" required>
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+              <option value="failed">Failed</option>
+              <option value="canceled">Canceled</option>
+            </select>
+          </label>
+        </div>
+        <label class="field"><span>Remarks</span><textarea id="remarksInput" rows="3"></textarea></label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" id="cancelModalBtn">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save Payment</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/payments.js"></script>
+{% endblock %}

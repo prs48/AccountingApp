@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}
+Quotation Form
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/quotation-form.css">
+{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Sales Pipeline</p>
+    <h2 id="pageTitle">Create Quotation</h2>
+    <p class="subtle">Prepare quotation details and line-item pricing before submission.</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn btn-secondary" href="/quotations">Back</a>
+    <button class="btn btn-secondary" id="saveDraftBtn" type="button">Save Draft</button>
+    <button class="btn btn-primary" id="submitBtn" type="button">Save Quotation</button>
+  </div>
+</header>
+
+<section class="workspace-grid">
+  <div class="content-column">
+    <section class="panel card-block">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Quotation</p>
+          <h3>Header details</h3>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Customer</span>
+          <select id="partySelect" required></select>
+        </label>
+        <label class="field">
+          <span>Quotation Date</span>
+          <input id="quoteDateInput" type="date" required />
+        </label>
+        <label class="field">
+          <span>Expiry Date</span>
+          <input id="expiryDateInput" type="date" required />
+        </label>
+        <label class="field">
+          <span>Sales Person</span>
+          <input id="salesPersonInput" />
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select id="statusInput" required>
+            <option value="draft">Draft</option>
+            <option value="submitted">Submitted</option>
+            <option value="accepted">Accepted</option>
+            <option value="expired">Expired</option>
+            <option value="canceled">Canceled</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel card-block">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Items</p>
+          <h3>Line items</h3>
+        </div>
+        <button class="btn btn-secondary" id="addLineBtn" type="button">Add line</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="quotation-lines-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Unit Price</th>
+              <th>Tax %</th>
+              <th>Line Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="lineItemsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel card-block">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Additional</p>
+          <h3>Charges and terms</h3>
+        </div>
+      </div>
+      <div class="form-grid">
+        <label class="field">
+          <span>Discount</span>
+          <input id="discountInput" type="number" min="0" step="0.01" value="0" />
+        </label>
+        <label class="field">
+          <span>Shipping</span>
+          <input id="shippingInput" type="number" min="0" step="0.01" value="0" />
+        </label>
+        <label class="field field-wide">
+          <span>Terms & Conditions</span>
+          <textarea id="termsInput" rows="4" placeholder="Payment terms, validity, delivery notes"></textarea>
+        </label>
+        <label class="field field-wide">
+          <span>Remarks</span>
+          <textarea id="remarksInput" rows="3" placeholder="Optional internal remarks"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <div id="messageBox" class="message" hidden></div>
+  </div>
+
+  <aside class="panel summary-card">
+    <p class="eyebrow">Summary</p>
+    <h3>Quotation Totals</h3>
+    <div class="summary-row"><span>Subtotal</span><strong id="subtotalValue">₹0.00</strong></div>
+    <div class="summary-row"><span>Tax</span><strong id="taxValue">₹0.00</strong></div>
+    <div class="summary-row"><span>Discount</span><strong id="discountValue">₹0.00</strong></div>
+    <div class="summary-row"><span>Shipping</span><strong id="shippingValue">₹0.00</strong></div>
+    <div class="summary-row total"><span>Total</span><strong id="grandTotalValue">₹0.00</strong></div>
+  </aside>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/quotation-form.js"></script>
+{% endblock %}

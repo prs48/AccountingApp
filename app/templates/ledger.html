@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}
+Ledger
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/ledger.css">
+{% endblock %}
+
+{% block content %}
+<header class="topbar">
+  <div>
+    <p class="eyebrow">Finance & Accounting</p>
+    <h2>Ledger</h2>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-secondary" id="exportBtn" type="button"><i data-lucide="download"></i><span>Export</span></button>
+    <button class="btn btn-primary" id="newEntryBtn" type="button"><i data-lucide="plus"></i><span>New Entry</span></button>
+  </div>
+</header>
+
+<section class="kpi-grid">
+  <article class="kpi-card">
+    <span class="kpi-label">Total Debit</span>
+    <strong id="kpiTotalDebit">₹0.00</strong>
+    <p class="kpi-meta">Posted debits</p>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Total Credit</span>
+    <strong id="kpiTotalCredit">₹0.00</strong>
+    <p class="kpi-meta">Posted credits</p>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Balance</span>
+    <strong id="kpiBalance">₹0.00</strong>
+    <p class="kpi-meta">Debit minus credit</p>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Today's Entries</span>
+    <strong id="kpiTodayEntries">0</strong>
+    <p class="kpi-meta">Transactions recorded today</p>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="toolbar">
+    <div class="search-box">
+      <i data-lucide="search"></i>
+      <input id="searchInput" type="search" placeholder="Search voucher, account, reference, description" />
+    </div>
+
+    <div class="filters">
+      <label class="field">
+        <span>From</span>
+        <input id="fromDate" type="date" />
+      </label>
+      <label class="field">
+        <span>To</span>
+        <input id="toDate" type="date" />
+      </label>
+      <label class="field">
+        <span>Account</span>
+        <select id="accountFilter">
+          <option value="all">All</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Voucher Type</span>
+        <select id="voucherTypeFilter">
+          <option value="all">All</option>
+          <option value="manual">Manual</option>
+          <option value="adjustment">Adjustment</option>
+          <option value="journal">Journal</option>
+          <option value="opening_balance">Opening Balance</option>
+          <option value="receipt">Receipt</option>
+          <option value="payment">Payment</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Status</span>
+        <select id="statusFilter">
+          <option value="all">All</option>
+          <option value="draft">Draft</option>
+          <option value="posted">Posted</option>
+          <option value="canceled">Canceled</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="ledger-table">
+      <thead>
+        <tr>
+          <th><input id="selectAllRows" type="checkbox" /></th>
+          <th data-sort="voucher_number">Voucher Number</th>
+          <th data-sort="transaction_date">Transaction Date</th>
+          <th data-sort="account">Account</th>
+          <th data-sort="description">Description</th>
+          <th data-sort="debit">Debit</th>
+          <th data-sort="credit">Credit</th>
+          <th data-sort="balance">Balance</th>
+          <th data-sort="reference">Reference</th>
+          <th data-sort="status">Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="ledgerTableBody"></tbody>
+    </table>
+  </div>
+
+  <div id="loadingState" class="state state-loading" hidden>
+    <div class="spinner"></div>
+    <p>Loading ledger entries…</p>
+  </div>
+
+  <div id="emptyState" class="state" hidden>
+    <i data-lucide="book-x"></i>
+    <h4>No ledger entries found</h4>
+    <p>Adjust filters or create a new ledger entry.</p>
+  </div>
+
+  <div class="pagination-row">
+    <div id="selectionSummary" class="selection-summary">0 selected</div>
+    <div class="pagination-controls">
+      <button class="btn btn-secondary" id="prevPage" type="button">Previous</button>
+      <span id="pageInfo">Page 1</span>
+      <button class="btn btn-secondary" id="nextPage" type="button">Next</button>
+    </div>
+  </div>
+</section>
+
+<div id="ledgerDrawer" class="drawer-backdrop" hidden>
+  <aside class="drawer">
+    <div class="drawer-header">
+      <div>
+        <p class="eyebrow">Ledger Details</p>
+        <h3 id="drawerTitle">Voucher</h3>
+      </div>
+      <button class="icon-btn" id="closeDrawerBtn" type="button" aria-label="Close drawer"><i data-lucide="x"></i></button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn is-active" data-tab="overview" type="button">Overview</button>
+      <button class="tab-btn" data-tab="journal" type="button">Journal Entries</button>
+      <button class="tab-btn" data-tab="related" type="button">Related Transactions</button>
+      <button class="tab-btn" data-tab="audit" type="button">Audit Trail</button>
+    </div>
+
+    <div id="drawerContent" class="drawer-content"></div>
+  </aside>
+</div>
+
+<div id="ledgerModal" class="modal-backdrop" hidden>
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <p class="eyebrow">Ledger</p>
+        <h3 id="modalTitle">Create Entry</h3>
+      </div>
+      <button class="icon-btn" id="closeModalBtn" type="button" aria-label="Close modal"><i data-lucide="x"></i></button>
+    </div>
+
+    <form id="ledgerForm" class="modal-form">
+      <input id="entryIdInput" type="hidden" />
+      <div class="form-section">
+        <h4>Entry Information</h4>
+        <div class="form-grid">
+          <label class="field">
+            <span>Transaction Date</span>
+            <input id="transactionDateInput" type="date" required />
+          </label>
+          <label class="field">
+            <span>Posting Date</span>
+            <input id="postingDateInput" type="date" required />
+          </label>
+          <label class="field">
+            <span>Account</span>
+            <select id="accountInput"></select>
+          </label>
+          <label class="field">
+            <span>Voucher Type</span>
+            <select id="voucherTypeInput" required>
+              <option value="manual">Manual</option>
+              <option value="adjustment">Adjustment</option>
+              <option value="journal">Journal</option>
+              <option value="opening_balance">Opening Balance</option>
+              <option value="receipt">Receipt</option>
+              <option value="payment">Payment</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Status</span>
+            <select id="statusInput" required>
+              <option value="draft">Draft</option>
+              <option value="posted">Posted</option>
+              <option value="canceled">Canceled</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Reference</span>
+            <input id="referenceInput" />
+          </label>
+          <label class="field">
+            <span>Debit</span>
+            <input id="debitInput" type="number" min="0" step="0.01" required />
+          </label>
+          <label class="field">
+            <span>Credit</span>
+            <input id="creditInput" type="number" min="0" step="0.01" required />
+          </label>
+        </div>
+        <label class="field"><span>Description</span><textarea id="descriptionInput" rows="3"></textarea></label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" id="cancelModalBtn">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save Entry</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/ledger.js"></script>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}
+Purchase Returns
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/purchase-returns.css">
+{% endblock %}
+
+{% block content %}
+<header class="topbar">
+  <div>
+    <p class="eyebrow">Purchase Reverse Flow</p>
+    <h2>Purchase Returns</h2>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-secondary" id="exportBtn" type="button"><i data-lucide="download"></i><span>Export</span></button>
+    <a class="btn btn-primary" href="/purchase-return-create"><i data-lucide="plus"></i><span>New Purchase Return</span></a>
+  </div>
+</header>
+
+<section class="kpi-grid">
+  <article class="kpi-card">
+    <span class="kpi-label">Total Returns</span>
+    <strong id="kpiTotalReturns">0</strong>
+    <p class="kpi-meta">All active purchase returns</p>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Pending Returns</span>
+    <strong id="kpiPendingReturns">0</strong>
+    <p class="kpi-meta">Awaiting review</p>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Approved Returns</span>
+    <strong id="kpiApprovedReturns">0</strong>
+    <p class="kpi-meta">Validated for credit</p>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Credited Returns</span>
+    <strong id="kpiCreditedReturns">0</strong>
+    <p class="kpi-meta">Supplier credit completed</p>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="toolbar">
+    <div class="search-box">
+      <i data-lucide="search"></i>
+      <input id="searchInput" type="search" placeholder="Search return no, bill no, supplier, reason" />
+    </div>
+
+    <div class="filters">
+      <label class="field">
+        <span>Supplier</span>
+        <select id="supplierFilter"><option value="all">All</option></select>
+      </label>
+      <label class="field">
+        <span>Status</span>
+        <select id="statusFilter">
+          <option value="all">All</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="credited">Credited</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Reason</span>
+        <input id="reasonFilter" placeholder="Reason" />
+      </label>
+      <label class="field">
+        <span>From</span>
+        <input id="fromDate" type="date" />
+      </label>
+      <label class="field">
+        <span>To</span>
+        <input id="toDate" type="date" />
+      </label>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="purchase-returns-table">
+      <thead>
+        <tr>
+          <th><input id="selectAllRows" type="checkbox" /></th>
+          <th data-sort="return_number">Return Number</th>
+          <th data-sort="bill_number">Purchase Bill Number</th>
+          <th data-sort="supplier">Supplier</th>
+          <th data-sort="return_date">Return Date</th>
+          <th data-sort="reason">Reason</th>
+          <th data-sort="return_amount">Return Amount</th>
+          <th data-sort="status">Return Status</th>
+          <th data-sort="created_by">Created By</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="returnsTableBody"></tbody>
+    </table>
+  </div>
+
+  <div id="loadingState" class="state state-loading" hidden>
+    <div class="spinner"></div>
+    <p>Loading purchase returns...</p>
+  </div>
+
+  <div id="emptyState" class="state" hidden>
+    <i data-lucide="file-x"></i>
+    <h4>No purchase returns found</h4>
+    <p>Adjust filters or create a new purchase return.</p>
+  </div>
+
+  <div class="pagination-row">
+    <div id="selectionSummary" class="selection-summary">0 selected</div>
+    <div class="pagination-controls">
+      <button class="btn btn-secondary" id="prevPage" type="button">Previous</button>
+      <span id="pageInfo">Page 1</span>
+      <button class="btn btn-secondary" id="nextPage" type="button">Next</button>
+    </div>
+  </div>
+</section>
+
+<div id="returnDrawer" class="drawer-backdrop" hidden>
+  <aside class="drawer">
+    <div class="drawer-header">
+      <div>
+        <p class="eyebrow">Purchase Return Details</p>
+        <h3 id="drawerTitle">Purchase Return</h3>
+      </div>
+      <button class="icon-btn" id="closeDrawerBtn" type="button" aria-label="Close drawer"><i data-lucide="x"></i></button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn is-active" data-tab="overview" type="button">Overview</button>
+      <button class="tab-btn" data-tab="items" type="button">Returned Items</button>
+      <button class="tab-btn" data-tab="supplier" type="button">Supplier</button>
+      <button class="tab-btn" data-tab="history" type="button">History</button>
+      <button class="tab-btn" data-tab="notes" type="button">Notes</button>
+    </div>
+
+    <div id="drawerContent" class="drawer-content"></div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/purchase-returns.js"></script>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}
+Enterprise Settings
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/settings.css">
+{% endblock %}
+
+{% block content %}
+<header class="page-topbar">
+  <div>
+    <p class="eyebrow">Enterprise Configuration</p>
+    <h2>Settings</h2>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-secondary" id="refreshBtn" type="button"><i data-lucide="refresh-cw"></i><span>Refresh</span></button>
+    <button class="btn btn-primary" id="saveAllBtn" type="button"><i data-lucide="save"></i><span>Save All</span></button>
+  </div>
+</header>
+
+<section class="kpi-grid">
+  <article class="kpi-card">
+    <span class="kpi-label">Sections</span>
+    <strong id="kpiSectionsCount">0</strong>
+    <p class="kpi-meta">Total configuration blocks</p>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Configured</span>
+    <strong id="kpiConfiguredCount">0</strong>
+    <p class="kpi-meta">With explicit values</p>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Last Updated By</span>
+    <strong id="kpiUpdatedBy">-</strong>
+    <p class="kpi-meta">Most recent actor</p>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Last Updated At</span>
+    <strong id="kpiUpdatedAt">-</strong>
+    <p class="kpi-meta">Latest settings change</p>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="toolbar">
+    <div class="search-box">
+      <i data-lucide="search"></i>
+      <input id="searchInput" type="search" placeholder="Search setting name, section or field" />
+    </div>
+
+    <div class="filters">
+      <label class="field">
+        <span>Type</span>
+        <select id="typeFilter">
+          <option value="all">All</option>
+          <option value="core">Core</option>
+          <option value="finance">Finance</option>
+          <option value="security">Security</option>
+          <option value="integration">Integration</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="cards-grid" id="settingsCards"></div>
+
+  <div id="loadingState" class="state state-loading" hidden>
+    <div class="spinner"></div>
+    <p>Loading enterprise settings...</p>
+  </div>
+
+  <div id="emptyState" class="state" hidden>
+    <i data-lucide="folder-search"></i>
+    <h4>No sections match your filters</h4>
+    <p>Try changing search terms or filter type.</p>
+  </div>
+</section>
+
+<div id="settingsDrawer" class="drawer-backdrop" hidden>
+  <aside class="drawer">
+    <div class="drawer-header">
+      <div>
+        <p class="eyebrow">Section Details</p>
+        <h3 id="drawerTitle">Settings</h3>
+      </div>
+      <button class="icon-btn" id="closeDrawerBtn" type="button" aria-label="Close drawer"><i data-lucide="x"></i></button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn is-active" data-tab="overview" type="button">Overview</button>
+      <button class="tab-btn" data-tab="config" type="button">Configuration</button>
+      <button class="tab-btn" data-tab="history" type="button">History</button>
+    </div>
+
+    <div id="drawerContent" class="drawer-content"></div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/settings.js"></script>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}
+Delivery Form
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/delivery-form.css">
+{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="eyebrow">Sales Fulfillment</p>
+    <h2 id="pageTitle">Create Delivery Note</h2>
+    <p class="subtle">Capture dispatch and shipment details against a sales order.</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn btn-secondary" href="/deliveries-list">Back</a>
+    <button class="btn btn-secondary" id="saveDraftBtn" type="button">Save Draft</button>
+    <button class="btn btn-primary" id="submitBtn" type="button">Save Delivery</button>
+  </div>
+</header>
+
+<section class="workspace-grid">
+  <div class="content-column">
+    <section class="panel card-block">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Delivery Note</p>
+          <h3>Header details</h3>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Customer</span>
+          <select id="partySelect" required></select>
+        </label>
+        <label class="field">
+          <span>Sales Order</span>
+          <select id="salesOrderSelect" required></select>
+        </label>
+        <label class="field">
+          <span>Dispatch Date</span>
+          <input id="dispatchDateInput" type="date" required />
+        </label>
+        <label class="field">
+          <span>Expected Delivery Date</span>
+          <input id="expectedDeliveryDateInput" type="date" required />
+        </label>
+        <label class="field">
+          <span>Delivered Date</span>
+          <input id="deliveredDateInput" type="date" />
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select id="statusInput" required>
+            <option value="draft">Draft</option>
+            <option value="ready">Ready</option>
+            <option value="dispatched">Dispatched</option>
+            <option value="in_transit">In Transit</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </label>
+        <label class="field field-wide">
+          <span>Delivery Address</span>
+          <textarea id="deliveryAddressInput" rows="3" placeholder="Delivery destination and contact details"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel card-block">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Items</p>
+          <h3>Delivery items</h3>
+        </div>
+        <button class="btn btn-secondary" id="addLineBtn" type="button">Add line</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="delivery-lines-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Unit Price</th>
+              <th>Tax %</th>
+              <th>Line Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="lineItemsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel card-block">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Shipment</p>
+          <h3>Carrier and tracking</h3>
+        </div>
+      </div>
+      <div class="form-grid">
+        <label class="field">
+          <span>Carrier</span>
+          <input id="carrierInput" />
+        </label>
+        <label class="field">
+          <span>Vehicle Number</span>
+          <input id="vehicleNumberInput" />
+        </label>
+        <label class="field">
+          <span>Tracking Number</span>
+          <input id="trackingNumberInput" />
+        </label>
+        <label class="field field-wide">
+          <span>Remarks</span>
+          <textarea id="remarksInput" rows="3" placeholder="Optional delivery notes"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <div id="messageBox" class="message" hidden></div>
+  </div>
+
+  <aside class="panel summary-card">
+    <p class="eyebrow">Summary</p>
+    <h3>Delivery Totals</h3>
+    <div class="summary-row"><span>Subtotal</span><strong id="subtotalValue">Rs 0.00</strong></div>
+    <div class="summary-row"><span>Tax</span><strong id="taxValue">Rs 0.00</strong></div>
+    <div class="summary-row total"><span>Total</span><strong id="grandTotalValue">Rs 0.00</strong></div>
+  </aside>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/delivery-form.js"></script>
+{% endblock %}
